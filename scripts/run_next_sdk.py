@@ -31,7 +31,11 @@ class IndustrialHost(LocalHost):
 
     def model(self, frame):
         call_status = "local_fixture"
-        if self.client is None:
+        if getattr(self, 'inject_timeout', False):
+            call_status = 'timeout_retained_parent'
+            reply = json.dumps({'select': 'parent', 'reason': 'Injected sampling timeout; restore confirmed parent.'})
+            input_tokens = output_tokens = 0
+        elif self.client is None:
             payload = json.loads(frame["messages"][-1]["content"])
             selected = "candidate" if payload["eligible"] and payload["host_vote"] != "reject" else "parent"
             reply = json.dumps({"select": selected, "reason": "Deterministic rehearsal fixture follows the gate."})
@@ -222,6 +226,12 @@ def run(args):
     registration = {"task": task, "local_host_mode": mode, "request_rounds": args.rounds,
                     "official_data_hashes": {key: value["sha256"] for key, value in metadata["files"].items()},
                     "validation_kind": "authorized public only", "sdk_entry_sha": digest(ROOT/"src/zhixun/contest_next_runtime.py")}
+    registration.update(seed=42, code_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                        runtime_sources={name: digest(ROOT/'src/zhixun'/name) for name in
+                                         ('contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py')},
+                        adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
+                        sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
+                        new_annotation_rows=0)
     if args.image_tag:
         registration["image_id"] = subprocess.check_output(
             ["docker", "image", "inspect", "--format", "{{.Id}}", args.image_tag], encoding="utf-8",
@@ -250,6 +260,7 @@ def run(args):
                  "model_name": args.sampler_run.parent.name if args.sampler_run else "local-gate-fixture",
                  "wall_seconds": 240, "current_validation": {}, "max_output_tokens": 160}
         host = IndustrialHost(frame, dest, validation, client, tokenizer, args.sampling_timeout)
+        host.inject_timeout = args.fixture_timeout_round == i
         host.history, host.parent = history[:], desc
         start = time.perf_counter()
         if args.image_tag:
@@ -269,7 +280,7 @@ def run(args):
         if adopted:
             parent_file, desc = host.candidate_dir / "checkpoint.npz", host.candidate
         audit.update(local_ack=True, sampler_call=host.calls[0], elapsed_seconds=time.perf_counter()-start,
-                     selected_checkpoint_sha256=digest(parent_file))
+                     selected_checkpoint_sha256=digest(parent_file), timeout_injected=host.inject_timeout)
         reports.append(audit)
         write_json(dest / "audit.json", audit)
         measured = audit["after"] if adopted else audit["before"]
@@ -277,6 +288,8 @@ def run(args):
                    if isinstance(value, (int, float)) and not isinstance(value, bool)}
         metrics.update({f"candidate/{main_metric}": audit["after"][main_metric], "decision/adopted": int(adopted),
                         "round/wall_seconds": audit["elapsed_seconds"], "training/adam_epochs": len(audit["losses"])})
+        if 'resources' in audit:
+            metrics['round/cpu_seconds'] = audit['resources']['cpu_seconds']
         if client is not None:
             for key in ("input_tokens", "output_tokens"):
                 metrics[f"pytrio/{key}"] = host.calls[0][key]
@@ -304,9 +317,12 @@ def main():
     parser.add_argument("--resume", type=Path, help="Resume from an interrupted arm and publish only newly run rounds")
     parser.add_argument("--image-tag", help="Run the SDK entry in a read-only Linux Docker container")
     parser.add_argument("--sampling-timeout", type=int, choices=range(15, 241), metavar="SECONDS", default=75)
+    parser.add_argument('--fixture-timeout-round', type=int, choices=range(1, 11), help='Inject a timeout in a local fixture for recovery verification')
     args = parser.parse_args()
     if args.image_tag and (args.sampler_run or args.resume):
         parser.error("Docker fixture runs use the local stand-in host")
+    if args.fixture_timeout_round and args.sampler_run:
+        parser.error('Timeout injection is restricted to fixtures')
     run(args)
 
 

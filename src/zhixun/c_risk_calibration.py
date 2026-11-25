@@ -54,9 +54,21 @@ def risk_calibrate(model: Model, x: np.ndarray, y: np.ndarray, deadline: float) 
     del hidden
     target_scale = model.meta["target_scale"]
     reference = raw[:, 0] * target_scale + model.meta["target_mean"]
-    near_error = (np.maximum(reference, 0) - y)[near]
+    # A persisted residual head contributes to actual predictions. Its contribution
+    # stays fixed while the native MLP readout is calibrated.
+    if hasattr(model, 'booster'):
+        from zhixun.c_boost_runtime import CAP_CYCLES, SOFT_SCALE
+        correction = CAP_CYCLES * np.tanh(model.booster.predict(
+            model.normalized(x).astype(np.float32), num_threads=1) / SOFT_SCALE)
+    else:
+        correction = np.zeros(len(y))
+
+    def output(delta):
+        return np.maximum(np.maximum(reference + delta, 0) + correction, 0)
+
+    near_error = (output(0.) - y)[near]
     near_tail = max(float(np.quantile(near_error, .9)), 0.0)
-    reference_risk = _risk_values(reference, y, near, near_tail)
+    reference_risk = _risk_values(output(0.), y, near, near_tail)
     current_risk = reference_risk
     fisher = basis.T @ basis / len(y)
     fisher.flat[:: len(fisher) + 1] += .025
@@ -67,7 +79,7 @@ def risk_calibrate(model: Model, x: np.ndarray, y: np.ndarray, deadline: float) 
         if monotonic() >= deadline:
             raise TimeoutError("C risk calibration budget elapsed")
         raw_now = reference + shift
-        error = np.maximum(raw_now, 0) - y
+        error = output(shift) - y
         exponent = np.where(error > 0, error / 10, -error / 13)
         clipped = np.minimum(exponent, np.quantile(exponent, .998))
         nasa_derivative = np.exp(clipped - clipped.max()) * np.where(error > 0, .1, -1.0 / 13)
@@ -75,7 +87,7 @@ def risk_calibrate(model: Model, x: np.ndarray, y: np.ndarray, deadline: float) 
             error, error / np.sqrt(error ** 2 + 25), nasa_derivative,
             near * error, near * np.maximum(error - near_tail, 0),
         ))
-        derivatives[raw_now <= 0] = 0
+        derivatives[(raw_now <= 0) | (output(shift) <= 0)] = 0
         gradients = derivatives.T @ basis / len(y)
         direction, mix = _common_descent(gradients, fisher)
         projected = basis @ direction
@@ -88,7 +100,7 @@ def risk_calibrate(model: Model, x: np.ndarray, y: np.ndarray, deadline: float) 
         )
         for fraction in (1.0, .5, .25, .125):
             proposal = shift + projected * (fraction * trust)
-            risk = _risk_values(reference + proposal, y, near, near_tail)
+            risk = _risk_values(output(proposal), y, near, near_tail)
             if np.all(risk <= current_risk + 1e-10) and risk[0] < current_risk[0] - 1e-8:
                 fit += direction * (fraction * trust)
                 shift, current_risk = proposal, risk

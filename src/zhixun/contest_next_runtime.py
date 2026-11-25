@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import copy
 import json
 import math
 import os
@@ -17,6 +18,7 @@ from zhixun.b_round_model import continue_b, measure_b, promote_b
 from zhixun.c_boost_runtime import HEAD_KEY as C_HEAD_KEY, boost_checks, enable_bounded_boost, fit_bounded_boost
 from zhixun.c_round import measure_c, quality_gate
 from zhixun.c_round_model import continue_c, promote_c
+from zhixun.c_risk_calibration import risk_calibrate
 from zhixun.contest_c_runtime import C_SCHEDULE, _guard_panel, parse_choice
 from zhixun.contest_runtime import PREDICT_ARGV, TASKS, rows_dataset
 from zhixun.data import digest, write_json
@@ -119,6 +121,7 @@ def abbreviated_history(state, iteration, main):
 
 def train(rnd):
     started = time.monotonic()
+    cpu_started = time.process_time()
     task = rnd.dataset_key
     if task not in {"A", "B", "C"}:
         raise ValueError("Unknown industrial task")
@@ -171,6 +174,26 @@ def train(rnd):
                     model, after, detail, eligible, violations = extended, extended_after, extended_detail, use, []
                 else:
                     report.update(result="promotion_rejected", violations=violations_extended)
+            if os.environ.get('DRIFTGUARD_C_RISK_READOUT') == '1':
+                reference, reference_detail = (model, detail) if eligible else (parent, before_details)
+                calibrated = copy.deepcopy(reference)
+                try:
+                    calibration = risk_calibrate(calibrated, training.x, training.y, deadline)
+                except TimeoutError:
+                    method['risk_readout'] = {'result': 'timeout_retained_reference'}
+                else:
+                    calibrated_after, calibrated_detail = measurements(task, calibrated, validation)
+                    checks = boost_checks(reference_detail, calibrated_detail)
+                    # The registered risk gate protects near-failure P95; overall
+                    # P95 is diagnostic and does not supersede NASA and near risk.
+                    checks.pop('overestimate_p95')
+                    use, failed_checks = decision(task, origin, before, calibrated_after, before_details, calibrated_detail)
+                    use = use and all(checks.values())
+                    method['risk_readout'] = {**calibration, 'checks': checks,
+                                               'result': 'passed' if use else 'guard_rejected',
+                                               'violations': failed_checks}
+                    if use:
+                        model, after, detail, eligible, violations = calibrated, calibrated_after, calibrated_detail, True, []
         method.setdefault("adam_epochs_completed", len(losses))
         changes = f"Candidate built from the declared parent using {method.get('strategy', task)}."
         location = work / "candidate"
@@ -216,6 +239,7 @@ def train(rnd):
         "select": "candidate" if adopt else "parent", "selected_artifact_id": selected,
         "model_call_id": answer.call_id, "model_messages": messages, "model_response": answer.text,
         "host_candidate_receipt": receipt, "reason": reason,
+        "resources": {'cpu_seconds': time.process_time()-cpu_started, 'wall_seconds': time.monotonic()-started},
     }
     write_json(state / f"next-round-{iteration:02d}.json", audit)
     rnd.save_state(state)

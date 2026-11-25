@@ -16,6 +16,9 @@ def main() -> int:
     for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[name] = "1"
     if len(sys.argv) > 1 and sys.argv[1] in {"swanlab", "trio"}:
+        if sys.argv[1] == 'swanlab':
+            from zhixun.bearing_swanlab import configure_transport
+            configure_transport()
         sys.argv = sys.argv[1:]
         entry = next(e for e in entry_points(group="console_scripts") if e.name == sys.argv[0])
         result = entry.load()()

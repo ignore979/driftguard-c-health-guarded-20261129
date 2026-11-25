@@ -87,6 +87,9 @@ def pack_example(dataset, round_index, before, after, eligible, violations, hist
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("official_root", type=Path)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--prior-partitions", type=Path,
+                        help="Preserve device separation of the preceding Sampler's corpus")
     args = parser.parse_args()
     source = verify_inputs("C", args.official_root)
     archive_root = args.official_root / "data/C"
@@ -96,6 +99,17 @@ def main():
     verify_parent(official, "C", data)
     groups = index_groups(path, data.ids)
     split = split_groups(groups)
+    recipes = RECIPES
+    if args.prior_partitions:
+        split = json.loads(args.prior_partitions.read_text(encoding='utf-8'))['partitions']
+        train_keys = {k for keys in split['training'].values() for k in keys}
+        held_keys = {k for keys in split['evaluation'].values() for k in keys}
+        if train_keys & held_keys or train_keys | held_keys != set(groups):
+            raise ValueError('Prior device partitions do not match the authorized training set')
+        recipes = (('adam-tail-relief-5-new', 2, .0007, 5.),
+                   ('adam-tail-relief-1-new', 3, .0005, 1.),
+                   ('plain-adam-new', 2, .0007, 0.),
+                   ('retain-confirmed-parent-control', 0, .0005, 0.))
     out = ROOT / "artifacts" / f"c-policy-{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid4().hex[:8]}"
     out.mkdir()
     definitions = {
@@ -105,7 +119,8 @@ def main():
         "used_public_validation_or_hidden": False,
         "provenance": source,
         "partitions": split,
-        "recipes": RECIPES,
+        "recipes": recipes, "seed": args.seed,
+        "prior_partitions_sha256": digest(args.prior_partitions) if args.prior_partitions else '',
         "source_sha256": digest(Path(__file__)),
     }
     write_json(out / "registration.json", definitions)
@@ -118,18 +133,19 @@ def main():
             x, y = data.x[fit], data.y[fit]
             vx, vy = data.x[held], data.y[held]
             meta = official.meta
-            parent = Model("regression", meta["paths"], [], x, y, seed=meta["seed"] + seed_offset + fold,
+            parent = Model("regression", meta["paths"], [], x, y, seed=args.seed + seed_offset + fold,
                            hidden=meta["hidden"], learning_rate=meta["learning_rate"], batch_size=meta["batch_size"])
             parent.meta["profile"] = "C"
             parent.fit(x, y, meta["epochs"])
             history = []
             for stage in range(1, 5):
-                recipe, epochs, rate, target_relief = RECIPES[(stage + fold - 1) % len(RECIPES)]
+                recipe, epochs, rate, target_relief = recipes[(stage + fold - 1) % len(recipes)]
                 candidate = copy.deepcopy(parent)
                 candidate.meta["learning_rate"] = rate
                 # Lower the fit target near failure as a fixed training-only overestimation countermeasure.
                 adjusted = np.maximum(0., y - target_relief * np.maximum(0., 1 - y / 70.))
-                candidate.fit(x, adjusted, epochs)
+                if epochs:
+                    candidate.fit(x, adjusted, epochs)
                 before = measure_c(parent.predict(vx), vy)
                 after = measure_c(candidate.predict(vx), vy)
                 eligible, violations = quality_gate(before, after)
@@ -137,7 +153,10 @@ def main():
                 output.append(pack_example("C", round_index, before, after, eligible, violations, history, recipe))
                 evidence.append({"fold": fold, "fit_engines": fit_keys, "held_engines": held_keys,
                                  "parents_fit_only_on_fit_engines": True, "recipe": recipe,
-                                 "stage": stage, "eligible": bool(eligible), "violations": violations})
+                                 "stage": stage, "eligible": bool(eligible), "violations": violations,
+                                 "case_type": 'retain' if epochs == 0 else ('adopt' if eligible else 'reject'),
+                                 "seed": args.seed + seed_offset + fold,
+                                 "before": before, "after": after})
                 if eligible:
                     parent = candidate
                 history.append({"round": round_index, "recipe": recipe,

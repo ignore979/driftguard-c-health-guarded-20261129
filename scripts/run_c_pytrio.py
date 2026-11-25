@@ -10,6 +10,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
+import subprocess
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,7 +76,7 @@ def test_loss(training, rows):
     tokens = sum(row["completion_tokens"] for row in rows)
     for offset in range(0, len(rows), BATCH_SIZE):
         data = [row["datum"] for row in rows[offset:offset + BATCH_SIZE]]
-        result = training.forward(data, "cross_entropy").result()
+        result = training.forward(data, "cross_entropy").result(timeout=180)
         loss += float(result.metrics["loss_sum"])
     return loss / tokens
 
@@ -89,7 +91,15 @@ def test_actions(service, tokenizer, sampler, rows, phase, destination):
                                       num_samples=1, sampling_params=params))
                    for row in rows[offset:offset+BATCH_SIZE]]
         for row, future in futures:
-            result = future.result()
+            try:
+                result = future.result(timeout=120)
+            except TimeoutError:
+                future.cancel()
+                target[row['expected_action']].append(False)
+                decisions.append({'index': len(decisions), 'expected': row['expected_action'], 'action': None,
+                                  'valid': False, 'output': '', 'status': 'timeout_retained_parent',
+                                  'input_tokens': 0, 'output_tokens': 0})
+                continue
             answer = tokenizer.decode(result.sequences[0].tokens, skip_special_tokens=True).strip()
             try:
                 parsed = json.loads(answer)
@@ -103,11 +113,29 @@ def test_actions(service, tokenizer, sampler, rows, phase, destination):
             target[expected].append(action == expected)
             decisions.append({"index": len(decisions), "expected": expected, "action": action,
                               "valid": valid, "output": answer, "input_tokens": result.input_tokens,
-                              "output_tokens": result.output_tokens})
+                              "output_tokens": result.output_tokens, 'status': 'completed'})
         write_json(destination / f"{phase}_decisions.json", decisions)
         print(phase, f"{len(decisions)}/{len(rows)}", flush=True)
+    selected_rmse, oracle_rmse = [], []
+    for row, decision in zip(rows, decisions, strict=True):
+        context = row['context']
+        allowed = context['eligible'] and context['host_vote'] != 'reject'
+        actual = 'candidate' if allowed and decision['action'] == 'candidate' else 'parent'
+        ideal = 'candidate' if allowed else 'parent'
+        selected_rmse.append(context[actual]['rmse'])
+        oracle_rmse.append(context[ideal]['rmse'])
+        decision['effective_selected'] = actual
+        decision['selected_rmse'] = context[actual]['rmse']
+    write_json(destination / f'{phase}_decisions.json', decisions)
     return {"rows": len(rows), "valid": sum(row["valid"] for row in decisions),
             "agreed": sum(sum(v) for v in target.values()),
+            'accuracy': sum(sum(v) for v in target.values()) / len(rows),
+            'schema_compliance': sum(row['valid'] for row in decisions) / len(rows),
+            'input_tokens': sum(row['input_tokens'] for row in decisions),
+            'output_tokens': sum(row['output_tokens'] for row in decisions),
+            'effective_industrial_adoptions': sum(row['effective_selected'] == 'candidate' for row in decisions),
+            'mean_selected_replay_rmse': float(np.mean(selected_rmse)),
+            'mean_rmse_regret_vs_gate': float(np.mean(np.array(selected_rmse) - oracle_rmse)),
             "candidate_rows": len(target["candidate"]), "parent_rows": len(target["parent"]),
             "balanced_agreement": float(np.mean([np.mean(v) for v in target.values()])),
             "incorrect_candidate_acceptances": sum(row["expected"] == "parent" and row["action"] == "candidate"
@@ -152,64 +180,93 @@ def main():
               "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE,
               "seed": SEED, "scope": source["scope"], "initialization": "previous_saved_train_weights_fresh_optimizer",
               "source_sha256": digest(Path(__file__)), "prompt_sha256": digest(ROOT / "src/zhixun/c_trio_protocol.py")}
+    config.update(previous_sampler=prior['sampler_checkpoint_path'], previous_train_state=prior['train_checkpoint_path'],
+                  code_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                  adoption_rule='accuracy and schema nondecreasing, no extra unsafe accepts; tie retains original unless fewer tokens',
+                  training_prompt_tokens=sum(len(row['prompt']) for row in train) * args.epochs,
+                  training_completion_tokens=sum(row['completion_tokens'] for row in train) * args.epochs)
     write_json(out / "registration.json", config)
     print("RUN", out, flush=True)
     recorder = Recorder(out, config, mode="offline", project=PROJECT, workspace=WORKSPACE)
+    recorder.log(0, {'execution/started': 1})
     step = 0
-    receipt = None
+    receipt = {**config, 'status': 'started', 'completed_optimizer_steps': 0}
+    write_json(out / 'run.json', receipt)
+    cpu_start, wall_start = time.process_time(), time.perf_counter()
+    failed = False
+    pytrio.configure(request_timeout_seconds=15, control_retry_timeout_seconds=45,
+                     training_retry_timeout_seconds=180, sampling_retry_timeout_seconds=120,
+                     actor_capacity_wait_timeout_seconds=180)
     try:
         service = pytrio.ServiceClient()
         if BASE_MODEL not in service.get_supported_models():
             raise ValueError("Previous contest base model is not available from PyTRiO")
+        receipt['previous'] = test_actions(service, tokenizer, prior['sampler_checkpoint_path'], held, 'previous', out)
+        recorder.log(1, {f"policy/previous/{k}": v for k, v in receipt['previous'].items()})
+        write_json(out / 'run.json', receipt)
         training = service.create_training_client_from_state(prior["train_checkpoint_path"])
         print("Training client restored", flush=True)
         before = test_loss(training, held)
-        recorder.log(0, {"pytrio/evaluation_loss_per_token": before})
+        recorder.log(2, {"pytrio/evaluation_loss_per_token": before})
         print("Initial heldout loss:", before, flush=True)
         rng = np.random.default_rng(SEED)
         for _ in range(args.epochs):
             indices = rng.permutation(len(train)).tolist()
             for offset in range(0, len(indices), BATCH_SIZE):
                 batch = [train[i] for i in indices[offset:offset+BATCH_SIZE]]
-                result = training.forward_backward([row["datum"] for row in batch], "cross_entropy").result()
-                training.optim_step(pytrio.AdamParams(learning_rate=LEARNING_RATE)).result()
+                result = training.forward_backward([row["datum"] for row in batch], "cross_entropy").result(timeout=180)
+                training.optim_step(pytrio.AdamParams(learning_rate=LEARNING_RATE)).result(timeout=180)
                 step += 1
                 observed_tokens = sum(row["completion_tokens"] for row in batch)
                 loss = float(result.metrics["loss_sum"]) / observed_tokens
-                recorder.log(step, {"pytrio/loss_per_token": loss,
+                recorder.log(step+2, {"pytrio/loss_per_token": loss,
                                     "pytrio/supervised_tokens": observed_tokens,
                                     "pytrio/optimizer_steps": step})
                 write_json(out / "progress.json", {"optimizer_steps": step})
                 print(f"Step {step}/{nsteps}: {loss:.6f}", flush=True)
         after = test_loss(training, held)
-        recorder.log(step + 1, {"pytrio/evaluation_loss_per_token": after})
-        sampler = training.save_weights_for_sampler(name=out.name + "-sampler").result()
-        state = training.save_state(name=out.name + "-train").result()
-        receipt = {**config, "status": "trained", "sampler_checkpoint_path": sampler.path,
+        recorder.log(step + 3, {"pytrio/evaluation_loss_per_token": after})
+        sampler = training.save_weights_for_sampler(name=out.name + "-sampler").result(timeout=180)
+        state = training.save_state(name=out.name + "-train").result(timeout=180)
+        receipt = {**receipt, "status": "trained", "sampler_checkpoint_path": sampler.path,
                    "train_checkpoint_path": state.path, "completed_optimizer_steps": step,
                    "evaluation_loss_before": before, "evaluation_loss_after": after}
         write_json(out / "run.json", receipt)
         print("SAMPLER", sampler.path, flush=True)
         for i, (phase, model_path) in enumerate((
-            ("previous", prior["sampler_checkpoint_path"]), ("trained", sampler.path),
-        ), step+2):
+            ("trained", sampler.path),
+        ), step+4):
             measurements = test_actions(service, tokenizer, model_path, held, phase, out)
             receipt[phase] = measurements
             write_json(out / "run.json", receipt)
             recorder.log(i, {f"policy/{phase}/{k}": value for k, value in measurements.items()})
-        recorder.finish()
+        a, b = receipt['previous'], receipt['trained']
+        use = (b['accuracy'] >= a['accuracy'] and b['schema_compliance'] >= a['schema_compliance']
+               and b['incorrect_candidate_acceptances'] <= a['incorrect_candidate_acceptances']
+               and (b['accuracy'] > a['accuracy'] or b['schema_compliance'] > a['schema_compliance']
+                    or b['output_tokens'] < a['output_tokens']))
+        receipt['selected_sampler_checkpoint_path'] = sampler.path if use else prior['sampler_checkpoint_path']
+        receipt['adoption'] = 'trained' if use else 'previous'
+        receipt['industrial_outcome_scope'] = 'same_held_engine_replay_cases_not_platform_hidden'
         receipt["status"] = "completed"
-        write_json(out / "run.json", receipt)
     except BaseException as exc:
-        with suppress(Exception):
-            recorder.finish(failed=True)
+        failed = True
+        receipt.update(status='interrupted', error_type=type(exc).__name__, error_code=getattr(exc, 'code', ''),
+                       completed_optimizer_steps=step, selected_sampler_checkpoint_path=prior['sampler_checkpoint_path'])
         write_json(out / "failure.json", {"error_type": type(exc).__name__, "step": step})
-        raise
-    published = publish_run(ROOT, out, config, connect())
+    receipt['resources'] = {'local_cpu_seconds': time.process_time()-cpu_start,
+                            'wall_seconds': time.perf_counter()-wall_start,
+                            'remote_compute_seconds': 'not_exposed_by_this_sdk', 'new_annotation_rows': 0}
+    recorder.log(step+10, {'resources/local_cpu_seconds': receipt['resources']['local_cpu_seconds'],
+                            'resources/wall_seconds': receipt['resources']['wall_seconds'],
+                            'execution/completed': int(not failed), 'pytrio/completed_optimizer_steps': step})
+    recorder.finish(failed=failed)
+    write_json(out / 'run.json', receipt)
+    published = publish_run(ROOT, out, config, connect(), expected_state='CRASHED' if failed else 'FINISHED')
     receipt["tracking"] = published
     write_json(out / "run.json", receipt)
     print("RESULT", out / "run.json", published["status"], published.get("cloud_url", ""), flush=True)
-    return int(not published["cloud_record_verified"])
+    return int(failed or not published["cloud_record_verified"])
 
 
 if __name__ == "__main__":

@@ -106,7 +106,8 @@ def _append_projection_basis(parent: Model, x: np.ndarray, pairs: list[tuple[int
 
 
 def continue_b(parent: Model, x: np.ndarray, y: np.ndarray, *, deadline: float = math.inf,
-               step: float = 1.) -> tuple[Model, list[float], dict]:
+               step: float = 1., penalty: float = RIDGE_PENALTY,
+               multiplier: float = TAIL_MULTIPLIER) -> tuple[Model, list[float], dict]:
     """Fit an asymmetric ridge residual using only the host's training inputs and RUL targets.
 
     The returned list contains convex solver objective values, not Adam epochs.
@@ -119,13 +120,15 @@ def continue_b(parent: Model, x: np.ndarray, y: np.ndarray, *, deadline: float =
             or y.shape != (len(x),) or not len(y) or not np.isfinite(x).all()
             or not np.isfinite(y).all() or np.any(y < 0)
             or not math.isfinite(step) or not 0 < step <= 1
+            or not math.isfinite(penalty) or penalty <= 0
+            or not math.isfinite(multiplier) or multiplier < 1
             or math.isnan(deadline)):
         raise ValueError("Invalid B projection continuation")
     if monotonic() >= deadline:
         raise TimeoutError("B training budget elapsed")
 
-    audit = {"strategy": "asymmetric_projection_residual", "ridge_penalty": RIDGE_PENALTY,
-             "near_failure_minutes": NEAR_FAILURE_MINUTES, "overestimate_multiplier": TAIL_MULTIPLIER,
+    audit = {"strategy": "asymmetric_projection_residual", "ridge_penalty": penalty,
+             "near_failure_minutes": NEAR_FAILURE_MINUTES, "overestimate_multiplier": multiplier,
              "near_failure_training_rows": int(np.sum(y < NEAR_FAILURE_MINUTES)), "residual_step": step,
              "adam_epochs_completed": 0, "migration_max_abs_minutes": 0.,
              "hidden_width": parent.meta["hidden"], "solver_iterations": 0}
@@ -151,8 +154,8 @@ def continue_b(parent: Model, x: np.ndarray, y: np.ndarray, *, deadline: float =
         raise TimeoutError("B training budget elapsed after migration")
     baseline = candidate.params["w2"][width:, 0].copy()
     trace = fit_asymmetric_residual(
-        candidate, x, y, np.ones_like(y), parent_width=width, penalty=RIDGE_PENALTY,
-        multiplier=TAIL_MULTIPLIER,
+        candidate, x, y, np.ones_like(y), parent_width=width, penalty=penalty,
+        multiplier=multiplier,
     )
     candidate.params["w2"][width:, 0] = baseline + step * (candidate.params["w2"][width:, 0] - baseline)
     if monotonic() >= deadline:

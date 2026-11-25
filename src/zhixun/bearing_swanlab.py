@@ -21,9 +21,29 @@ API_HOST = "https://api.swanlab.cn"
 PROJECT_URL = f"https://swanlab.cn/@{PROJECT_PATH}"
 
 
+def configure_transport():
+    """Avoid stalled compressed keep-alive responses with the pinned SwanLab SDK."""
+    from swanlab.sdk.internal.pkg.client import session
+    if getattr(session.create, '_driftguard_transport', False):
+        return
+    original = session.create
+
+    def create(*args, **kwargs):
+        if not args:
+            kwargs.setdefault('timeout', 15)
+            kwargs.setdefault('default_retry', 2)
+        client = original(*args, **kwargs)
+        client.headers.update({'Connection': 'close', 'Accept-Encoding': 'identity'})
+        return client
+
+    create._driftguard_transport = True
+    session.create = create
+
+
 def connect():
     import swanlab
 
+    configure_transport()
     api = swanlab.Api(host=API_HOST)
     project = api.project(PROJECT_PATH)
     if not project.project_id or project.path.strip("/") != PROJECT_PATH:
@@ -31,25 +51,32 @@ def connect():
     return api
 
 
-def verify_remote(api, run_id, name, config, points):
+def verify_remote(api, run_id, name, config, points, *, expected_state='FINISHED'):
     remote = api.run(f"{PROJECT_PATH}/{run_id}")
-    if remote.name != name or remote.state != "FINISHED":
+    if remote.name != name or remote.state != expected_state:
         raise ValueError("The cloud run name or completion state differs from the local run")
     actual = remote.profile["config"]
     if isinstance(actual, str):
         actual = json.loads(actual)
     null_fields = compare_config(config, normalize_config(actual))
-    checked = compare_points(points, remote.metrics(keys=list(points), all=True))
+    # The API can return every point directly when each series fits below its
+    # 1,500-point limit, avoiding a separate signed CSV download endpoint.
+    max_points = max(map(len, points.values()))
+    response = (remote.metrics(keys=list(points), sample=1500)
+                if max_points <= 1500 else remote.metrics(keys=list(points), all=True))
+    checked = compare_points(points, response)
     return {
         "verification_method": "official_swanlab_sdk_state_config_and_scalar_readback",
         "checked_config_fields": len(config),
         "checked_metric_keys": len(points),
         "checked_scalar_points": checked,
         "sdk_null_to_empty_mapping_fields": null_fields,
+        "verified_cloud_state": expected_state,
     }
 
 
-def publish_run(root: Path, folder: Path, config: dict, api, *, log_root: Path | None = None) -> dict:
+def publish_run(root: Path, folder: Path, config: dict, api, *, log_root: Path | None = None,
+                expected_state: str = 'FINISHED') -> dict:
     """A completed receipt and one stable cloud ID make reissuing sync safe."""
     runs = list((log_root if log_root is not None else folder / "swanlog").glob("run-*"))
     if len(runs) != 1 or runs[0].is_symlink() or not runs[0].is_dir():
@@ -110,7 +137,7 @@ def publish_run(root: Path, folder: Path, config: dict, api, *, log_root: Path |
     for delay in (0, 1, 3):
         sleep(delay)
         try:
-            checked = verify_remote(api, run_id, folder.name, config, points)
+            checked = verify_remote(api, run_id, folder.name, config, points, expected_state=expected_state)
         except Exception as error:
             # SDK errors may include request details. Record only the safe exception type.
             verification_error = type(error).__name__

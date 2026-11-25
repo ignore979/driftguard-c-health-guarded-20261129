@@ -3,6 +3,9 @@
 /data/
 /artifacts/
 /evidence/
+/lab/
+/.research-deps/
+/_b-dev/
 /.venv/
 /venv/
 /.gh-auth/

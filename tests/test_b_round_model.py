@@ -54,6 +54,11 @@ class BRoundModelTests(unittest.TestCase):
             continue_b(self.parent, self.data.x, self.data.y, deadline=0)
         np.testing.assert_array_equal(self.parent.predict(self.data.x), before)
 
+    def test_invalid_experiment_regularizers_are_rejected(self):
+        for recipe in ({'penalty': 0}, {'penalty': float('nan')}, {'multiplier': .5}, {'multiplier': float('inf')}):
+            with self.subTest(recipe=recipe), self.assertRaises(ValueError):
+                continue_b(self.parent, self.data.x, self.data.y, **recipe)
+
     def test_gate_keeps_origin_near_failure_limit_and_accepts_no_equal_round(self):
         y = np.array([85., 200., 300.])
         static = measure_b([89., 210., 200.], y)

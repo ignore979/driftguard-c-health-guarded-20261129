@@ -70,3 +70,13 @@ class BearingPublicationTests(unittest.TestCase):
         self.assertEqual(receipt["status"], "verification_pending")
         self.assertFalse(receipt["cloud_record_verified"])
 
+    def test_small_runs_verify_every_point_without_csv_export(self):
+        self.publish()
+        self.api.run.return_value.metrics.assert_called_once_with(keys=['validation/rmse'], sample=1500)
+
+    def test_interrupted_run_must_read_back_as_crashed(self):
+        self.api.run.return_value.state = 'CRASHED'
+        receipt = publish_run(self.root, self.folder, {'run': 'B2-balanced'}, self.api, expected_state='CRASHED')
+        self.assertTrue(receipt['cloud_record_verified'])
+        self.assertEqual(receipt['verified_cloud_state'], 'CRASHED')
+
