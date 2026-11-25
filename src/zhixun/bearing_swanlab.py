@@ -22,8 +22,10 @@ PROJECT_URL = f"https://swanlab.cn/@{PROJECT_PATH}"
 
 
 def configure_transport():
-    """Avoid stalled compressed keep-alive responses with the pinned SwanLab SDK."""
+    """Use bounded requests and the optional process-local experiment route."""
     from swanlab.sdk.internal.pkg.client import session
+    from zhixun.network_transport import configure_network
+    configure_network()
     if getattr(session.create, '_driftguard_transport', False):
         return
     original = session.create
@@ -33,7 +35,7 @@ def configure_transport():
             kwargs.setdefault('timeout', 15)
             kwargs.setdefault('default_retry', 2)
         client = original(*args, **kwargs)
-        client.headers.update({'Connection': 'close', 'Accept-Encoding': 'identity'})
+        client.headers.update({'Accept-Encoding': 'identity'})
         return client
 
     create._driftguard_transport = True
@@ -64,6 +66,16 @@ def verify_remote(api, run_id, name, config, points, *, expected_state='FINISHED
     max_points = max(map(len, points.values()))
     response = (remote.metrics(keys=list(points), sample=1500)
                 if max_points <= 1500 else remote.metrics(keys=list(points), all=True))
+    if max_points <= 1500:
+        # SDK 0.10.5's sampled endpoint uses index/data for the step axis;
+        # its CSV endpoint uses step/value. Compare the same exact point pairs.
+        for series in response['list']:
+            if series.get('xAxis', {'type': 'step'}).get('type') != 'step':
+                raise ValueError('Cloud metric uses a different horizontal axis')
+            series['metrics'] = [
+                point if 'step' in point and 'value' in point else
+                {'step': point['index'], 'value': point['data']}
+                for point in series['metrics']]
     checked = compare_points(points, response)
     return {
         "verification_method": "official_swanlab_sdk_state_config_and_scalar_readback",

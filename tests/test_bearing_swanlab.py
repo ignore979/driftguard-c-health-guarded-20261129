@@ -74,6 +74,11 @@ class BearingPublicationTests(unittest.TestCase):
         self.publish()
         self.api.run.return_value.metrics.assert_called_once_with(keys=['validation/rmse'], sample=1500)
 
+    def test_sampled_index_data_points_are_compared_exactly(self):
+        self.api.run.return_value.metrics.return_value['list'][0].update(
+            xAxis={'type': 'step'}, metrics=[{'index': 6, 'data': 664.75}])
+        self.assertTrue(self.publish()['cloud_record_verified'])
+
     def test_interrupted_run_must_read_back_as_crashed(self):
         self.api.run.return_value.state = 'CRASHED'
         receipt = publish_run(self.root, self.folder, {'run': 'B2-balanced'}, self.api, expected_state='CRASHED')

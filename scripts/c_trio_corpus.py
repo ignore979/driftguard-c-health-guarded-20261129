@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,6 +34,7 @@ RECIPES = (
     ("plain-adam", 4, .001, 0.0),
     ("adam-low-rate-target-relief", 2, .0003, 2.0),
 )
+ACTIVE_RECORD = {}
 
 
 def index_groups(path: Path, ids: tuple[str, ...]) -> dict[str, np.ndarray]:
@@ -124,6 +126,11 @@ def main():
         "source_sha256": digest(Path(__file__)),
     }
     write_json(out / "registration.json", definitions)
+    from zhixun.bearing_swanlab import PROJECT, WORKSPACE
+    from zhixun.tracking import Recorder
+    recorder = Recorder(out, definitions, mode='offline', project=PROJECT, workspace=WORKSPACE)
+    ACTIVE_RECORD.update(folder=out, config=definitions, recorder=recorder, cpu=time.process_time(), wall=time.perf_counter(), cases=0)
+    recorder.log(0, {'execution/started': 1})
     print("CORPUS", out, flush=True)
     summaries = {}
     for partition, (fold_count, seed_offset) in STUDIES.items():
@@ -157,6 +164,14 @@ def main():
                                  "case_type": 'retain' if epochs == 0 else ('adopt' if eligible else 'reject'),
                                  "seed": args.seed + seed_offset + fold,
                                  "before": before, "after": after})
+                ACTIVE_RECORD['cases'] += 1
+                recorder.log(ACTIVE_RECORD['cases'], {
+                    **{f'{partition}/parent/{k}': v for k,v in before.items() if isinstance(v,(int,float))},
+                    **{f'{partition}/candidate/{k}': v for k,v in after.items() if isinstance(v,(int,float))},
+                    'decision/eligible': int(eligible), 'decision/retain_control': int(epochs == 0),
+                    'resources/cumulative_cpu_seconds': time.process_time()-ACTIVE_RECORD['cpu'],
+                    'resources/cumulative_wall_seconds': time.perf_counter()-ACTIVE_RECORD['wall']})
+                write_json(out/f'{partition}_progress.json', {'cases': output, 'evidence': evidence})
                 if eligible:
                     parent = candidate
                 history.append({"round": round_index, "recipe": recipe,
@@ -176,4 +191,26 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    failure = None
+    try:
+        main()
+    except BaseException as exc:
+        failure = exc
+    finally:
+        if ACTIVE_RECORD:
+            from zhixun.bearing_swanlab import connect, publish_run
+            out, rec = ACTIVE_RECORD['folder'], ACTIVE_RECORD['recorder']
+            resources = {'cpu_seconds': time.process_time()-ACTIVE_RECORD['cpu'],
+                         'wall_seconds': time.perf_counter()-ACTIVE_RECORD['wall'],
+                         'completed_decision_cases': ACTIVE_RECORD['cases'], 'new_annotation_rows': 0}
+            rec.log(999, {**{'resources/'+k:v for k,v in resources.items()}, 'execution/completed': int(failure is None)})
+            rec.finish(failed=failure is not None)
+            write_json(out/'execution.json', {'status': 'completed' if failure is None else 'interrupted',
+                                            'error_type': type(failure).__name__ if failure else '', 'resources': resources})
+            try:
+                receipt = publish_run(ROOT,out,ACTIVE_RECORD['config'],connect(),expected_state='FINISHED' if failure is None else 'CRASHED')
+            except Exception as exc:
+                receipt = {'status': 'sync_pending', 'error_type': type(exc).__name__, 'cloud_record_verified': False}
+            write_json(out/'tracking.json',receipt)
+    if failure is not None:
+        raise failure

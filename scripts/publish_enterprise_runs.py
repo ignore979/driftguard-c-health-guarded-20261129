@@ -37,7 +37,11 @@ def replay_metrics(record: dict) -> dict:
 
 
 def materialize(arm: Path) -> tuple[dict, Path]:
-    log_root = ROOT / "lab" / digest(arm / "result.json")[:16]
+    result_file = next((arm/name for name in ('result.json','run.json','execution.json','registration.json')
+                        if (arm/name).is_file()), None)
+    if result_file is None:
+        raise ValueError(f'Missing experiment identity for {arm.name}')
+    log_root = ROOT / "lab" / digest(result_file)[:16]
     logs = [(path, run) for path in (arm / "swanlog", log_root) for run in path.glob("run-*")
             if (run / "files/config.yaml").is_file() and any(run.glob("*.swanlab"))]
     if len(logs) > 1:
@@ -46,7 +50,7 @@ def materialize(arm: Path) -> tuple[dict, Path]:
         path, run = logs[0]
         cfg = yaml.safe_load((run / "files/config.yaml").read_text(encoding="utf-8"))
         return normalize_config(cfg), path
-    result = read(arm / "result.json")
+    result = read(result_file)
     if "publish_metrics" in result:
         history = result["publish_metrics"]
         config = result["publish_configuration"]

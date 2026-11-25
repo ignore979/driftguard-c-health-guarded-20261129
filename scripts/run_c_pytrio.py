@@ -165,6 +165,10 @@ def main():
             or source["official_contest_labels"] is not False
             or prior["base_model"] != BASE_MODEL or prior["status"] != "completed"):
         raise ValueError("Invalid provenance or earlier validated model identity")
+    train_devices = {key for keys in source['partitions']['training'].values() for key in keys}
+    held_devices = {key for keys in source['partitions']['evaluation'].values() for key in keys}
+    if not train_devices or not held_devices or train_devices & held_devices:
+        raise ValueError('Sampler demonstration partitions share engine devices')
     tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path), local_files_only=True)
     train = prepare(args.corpus / "training.jsonl", summary["training"]["sha256"], tokenizer)
     held = prepare(args.corpus / "evaluation.jsonl", summary["evaluation"]["sha256"], tokenizer)
