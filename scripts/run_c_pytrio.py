@@ -148,8 +148,11 @@ def main():
     parser.add_argument("previous_run", type=Path)
     parser.add_argument("tokenizer", type=Path)
     parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument("--learning-rate",type=float,default=LEARNING_RATE)
     parser.add_argument("--modelscope-cache", type=Path)
     args = parser.parse_args()
+    if not 0 < args.learning_rate <= 1e-4:
+        parser.error("Learning rate must be positive and no greater than 1e-4")
     if not 1 <= args.epochs <= 4:
         parser.error("Expected one to four epochs")
     tokenizer_path = args.tokenizer.resolve()
@@ -181,7 +184,7 @@ def main():
               "train_corpus": args.corpus.name, "train_sha256": summary["training"]["sha256"],
               "eval_sha256": summary["evaluation"]["sha256"], "train_rows": len(train),
               "eval_rows": len(held), "planned_steps": nsteps, "epochs": args.epochs,
-              "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE,
+              "batch_size": BATCH_SIZE, "learning_rate": args.learning_rate,
               "seed": SEED, "scope": source["scope"], "initialization": "previous_saved_train_weights_fresh_optimizer",
               "source_sha256": digest(Path(__file__)), "prompt_sha256": digest(ROOT / "src/zhixun/c_trio_protocol.py")}
     config.update(previous_sampler=prior['sampler_checkpoint_path'], previous_train_state=prior['train_checkpoint_path'],
@@ -219,7 +222,7 @@ def main():
             for offset in range(0, len(indices), BATCH_SIZE):
                 batch = [train[i] for i in indices[offset:offset+BATCH_SIZE]]
                 result = training.forward_backward([row["datum"] for row in batch], "cross_entropy").result(timeout=180)
-                training.optim_step(pytrio.AdamParams(learning_rate=LEARNING_RATE)).result(timeout=180)
+                training.optim_step(pytrio.AdamParams(learning_rate=args.learning_rate)).result(timeout=180)
                 step += 1
                 observed_tokens = sum(row["completion_tokens"] for row in batch)
                 loss = float(result.metrics["loss_sum"]) / observed_tokens
