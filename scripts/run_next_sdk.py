@@ -148,6 +148,9 @@ def resume_from(previous, registration, parent_file, descriptor):
     keys = ("task", "local_host_mode", "request_rounds", "official_data_hashes", "sdk_entry_sha")
     if any(prior[key] != registration[key] for key in keys):
         raise ValueError("Saved rehearsal and current experiment differ")
+    for key in ('stage_policy','runtime_sources','image_id','sampler_checkpoint_path'):
+        if prior.get(key) != registration.get(key):
+            raise ValueError('Saved rehearsal policy, source, image or Sampler differs')
     reports = record["rounds"]
     status = record.get("status", "completed")
     if status == "completed" and reports and reports[-1]["sampler_call"].get("status") == "timeout_retained_parent":
@@ -339,7 +342,7 @@ def main():
     parser.add_argument("--sampling-timeout", type=int, choices=range(15, 241), metavar="SECONDS", default=75)
     parser.add_argument('--fixture-timeout-round', type=int, choices=range(1, 11), help='Inject a timeout in a local fixture for recovery verification')
     args = parser.parse_args()
-    if args.image_tag and (args.sampler_run or args.resume):
+    if args.image_tag and args.sampler_run:
         parser.error("Docker fixture runs use the local stand-in host")
     if args.fixture_timeout_round and args.sampler_run:
         parser.error('Timeout injection is restricted to fixtures')
