@@ -36,17 +36,25 @@ def aggregate(task,p,data,groups,phase,official):
     return stats
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('task',choices=('A','B'));args=ap.parse_args();task=args.task
+    ap=argparse.ArgumentParser();ap.add_argument('task',choices=('A','B'))
+    ap.add_argument('--focus-toluene',action='store_true');ap.add_argument('--parent',type=Path)
+    args=ap.parse_args();task=args.task
     official=load_model(ROOT/f'data/{task}/checkpoint.npz');selected=json.loads((ROOT/'configs/enterprise_takeover_20261125.json').read_text(encoding='utf-8'))
-    current=load_model(ROOT/selected['selected_checkpoints'][task]);tr,va=[load_dataset(ROOT/f'data/{task}/{s}.jsonl',official,task) for s in ('train','validation')]
+    parent_file=args.parent.resolve() if args.parent else ROOT/selected['selected_checkpoints'][task]
+    current=enable_calibration(load_model(parent_file));tr,va=[load_dataset(ROOT/f'data/{task}/{s}.jsonl',official,task) for s in ('train','validation')]
     verify_split(tr,va);tg,vg=metadata(task,'train'),metadata(task,'validation');raw=rows(task,'train');ts,vs=stages(task,raw),stages(task,rows(task,'validation'))
     recipes=A_RECIPES if task=='A' else B_RECIPES
+    if args.focus_toluene:
+        if task!='A':raise ValueError('Toluene calibration is A only')
+        recipes={f'gain04-tol{p:g}':dict(noise=.04,share=.85,toluene_penalty=p) for p in (1.,2.,4.,6.)}
     build=fit_gas_calibration if task=='A' else fit_bearing_safety
     out=ROOT/'artifacts'/f'{task.lower()}-study-stage-calibration-{datetime.now(UTC):%Y%m%dT%H%M%S}';out.mkdir()
     config={'task':task,'seed':42,'code_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
             'source_sha256':digest(Path(__file__)),'model_source_sha256':digest(ROOT/'src/zhixun/stage_calibration.py'),
             'data':verify_inputs(task,ROOT),'scope':'authorized_public_validation_and_separate_training_CV',
-            'recipes':recipes,'comparison':'selected_20261126 vs train_CV_selected_candidates',
+            'recipes':recipes,'comparison':'explicit confirmed parent vs train_CV_selected_candidates',
+            'parent_checkpoint_sha256':digest(parent_file),'parent_checkpoint_path':str(parent_file),
+            'focused_toluene_trial':args.focus_toluene,
             'adoption_conditions':'strict public main/accuracy/risk/worst-stage gates AND registered training-side CV screen',
             'cv_A_noninferiority':'clean accuracy >= baseline-0.01; macro-F1 >= baseline-0.015; gain-shift F1 and worst-stage nonregression',
             'gain_stress':'held training rows multiplied by fixed virtual-batch feature gains, exp(N(0,.12))*2; seed 7919+fold',
@@ -66,6 +74,8 @@ def main():
         stress={k:np.zeros_like(p) for k,p in predictions.items()};partitions=[]
         for i,mask in enumerate(folds):
             fit,held=subset(tr,~mask),subset(tr,mask);base=cold_parent(task,official,fit)
+            if args.focus_toluene:
+                base=fit_gas_calibration(base,fit.x,fit.y,noise=.04,share=.85,toluene_penalty=.5)[0]
             gain=np.exp(np.random.default_rng(7919+i).normal(0,.12,size=tr.x.shape[1]))*2
             sx=held.x*gain if task=='A' else held.x
             predictions['reference'][mask]=base.predict(held.x);stress['reference'][mask]=base.predict(sx)
