@@ -241,7 +241,7 @@ def run(args):
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
                         new_annotation_rows=0)
-    registration['stage_policy'] = {'C_generalization_readout':os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT','0'),'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
+    registration['stage_policy'] = {'C_control_risk_envelope':os.environ.get('DRIFTGUARD_C_CONTROL_RISK_ENVELOPE','0'),'C_generalization_readout':os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT','0'),'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
                                     'C_risk_readout': os.environ.get('DRIFTGUARD_C_RISK_READOUT', '0'),
                                     'C_head_aware': os.environ.get('DRIFTGUARD_C_HEAD_AWARE', '0'),
                                     'C_joint_refresh': os.environ.get('DRIFTGUARD_C_JOINT_REFRESH', '0'),
@@ -254,6 +254,12 @@ def run(args):
             'candidate':'condition-normalized residual readout, share .5 and positive-action ceiling250, legacy tree/risk at round10',
             'deployment_gate':'main improves; MAE, NASA, near risk, worst/mean physical condition and long-life RMSE nonregression; each condition within .5%; host and Sampler required',
             'offline_screen':'selected training folds0/1 plus separate engine confirmation fold2 and frozen public; no public fitting'}
+    if os.environ.get('DRIFTGUARD_C_CONTROL_RISK_ENVELOPE') == '1':
+        registration['control_risk_contract']={'comparison':'retain strict-parent-risk policy as ablation; change only final-round NASA reference',
+            'final_reference':'same-panel original-strategy prediction from same native prefix, bounded residual and train-only risk calibration, excluding new readout',
+            'gate':'main/MAE/worst conditions improve or retain vs deployed parent; NASA <= min(control,origin); near/long risks protect both parent and control',
+            'tradeoff_reported':'final NASA may rise vs an early point while remaining below validated original-strategy control',
+            'adoption':'must pass final four-way public gates vs confirmed phase2 and improve mean/worst trajectory proxies; no official score claim'}
     if os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
         registration['shadow_policy_contract'] = {
             'search_state': 'raw CPU continuation, validated separately and saved in SDK-hashed state; never directly deployed',

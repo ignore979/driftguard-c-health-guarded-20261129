@@ -41,6 +41,7 @@ def complete_candidate(raw,training,index,deadline,*,state=None,panel_revision='
     model,report['readout_fit']=fit_readout(model,training.x,training.y,feature_mode='condition',target='residual',
                                          share=.5,deadline=deadline)
     model.meta[KEY]['up_ceiling']=250.
+    model.meta[KEY]['construction_stage']='final_with_control' if index==10 else 'early'
     report['positive_action_ceiling']=250.
     report.update(cache_hit=False,cache_key=cache_key,cache_recovery=recovery)
     if checkpoint is not None:

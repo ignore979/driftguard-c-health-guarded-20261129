@@ -20,7 +20,7 @@ from zhixun.c_round import measure_c, quality_gate
 from zhixun.c_round_model import continue_c, promote_c, OPERATING_SETTING
 from zhixun.c_model import c_metrics
 from zhixun.phase2_models import enable_stage_head
-from zhixun.generalization_readout import enable_readout
+from zhixun.generalization_readout import enable_readout,KEY as GENERALIZATION_KEY,base_predict as generalization_base
 from zhixun.stage_calibration import (enable_calibration, fit_gas_calibration, fit_bearing_safety,
                                        GAS_KEY as GAS_CALIBRATION, SAFETY_KEY as BEARING_SAFETY)
 from zhixun.c_risk_calibration import risk_calibrate
@@ -55,6 +55,10 @@ def measurements(task, model, panel):
                                 for g in np.unique(regime) if np.sum(regime == g) >= 30}
     if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1' and np.any(panel.y>=200):
         detail['long_life']=c_metrics(values[panel.y>=200],panel.y[panel.y>=200])
+    if os.environ.get('DRIFTGUARD_C_CONTROL_RISK_ENVELOPE') == '1' and model.meta.get(GENERALIZATION_KEY,{}).get('construction_stage') == 'final_with_control':
+        control=generalization_base(model,panel.x)
+        detail['_same_panel_control']=_guard_panel(control,panel.y)
+        if np.any(panel.y>=200):detail['_same_panel_control']['long_life']=c_metrics(control[panel.y>=200],panel.y[panel.y>=200])
     return measure_c(values, panel.y), detail
 
 
@@ -120,6 +124,14 @@ def decision(task, origin, before, after, before_detail, after_detail):
     if task == 'C' and os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
         checks=check['checks']
         checks['nasa_not_worse_vs_parent']=after_detail['overall']['nasa_reference_sum']<=before_detail['overall']['nasa_reference_sum']
+        control=after_detail.get('_same_panel_control')
+        if control is not None:
+            checks.pop('nasa_not_worse_vs_parent')
+            checks['nasa_within_original_strategy_control']=after_detail['overall']['nasa_reference_sum']<=min(origin['overall']['nasa_reference_sum'],control['overall']['nasa_reference_sum'])
+            for key in ('rmse','overestimate_p95'):
+                a,b=after_detail['lifetime']['0-50'],control['lifetime']['0-50']
+                if a is not None and b is not None:checks['near_control_'+key]=a[key]<=b[key]+1e-9
+            if 'long_life' in control and 'long_life' in after_detail:checks['long_life_vs_control']=after_detail['long_life']['rmse']<=control['long_life']['rmse']+1e-9
         for key in ('rmse','overestimate_p95'):
             a,b=after_detail['lifetime']['0-50'],before_detail['lifetime']['0-50']
             if a is not None and b is not None:checks['near_parent_'+key]=a[key]<=b[key]+1e-9
@@ -317,6 +329,11 @@ def train(rnd):
         "recipe": method.get("strategy", "bounded_continuation"),
         "history": abbreviated_history(state, iteration, main),
     }
+    if task == 'C' and '_same_panel_control' in detail:
+        payload['risk_reference']={'definition':'same-panel original strategy, same trained native prefix, legacy bounded residual and train-only risk calibration; new readout excluded',
+            'parent_nasa':before_details['overall']['nasa_reference_sum'],'candidate_nasa':detail['overall']['nasa_reference_sum'],
+            'control_nasa':detail['_same_panel_control']['overall']['nasa_reference_sum'],
+            'tradeoff':'main RMSE and MAE improve vs deployed parent; NASA may rise from an earlier low-risk point but must beat original-strategy control and origin; near/long risks protect both'}
     system = (
         "Select an industrial model artifact using the measured evidence. Return only JSON with keys select "
         "and reason. select is candidate or parent. Choose candidate only when eligible is true and "
