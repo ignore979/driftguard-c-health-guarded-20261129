@@ -61,6 +61,8 @@ def enable_readout(model):
         raise ValueError('Readout task or target mismatch')
     if not 0<p['share']<=1 or p['cap'] is not None and (not math.isfinite(p['cap']) or p['cap']<=0):
         raise ValueError('Invalid correction settings')
+    if p.get('up_ceiling') is not None and (not math.isfinite(p['up_ceiling']) or p['up_ceiling']<=0):
+        raise ValueError('Invalid upward trust limit')
     if type(p['guard_near']) is not bool or len(p['state'])>LIMIT:raise ValueError('Invalid readout budget')
     decoder=zlib.decompressobj();native=decoder.decompress(base64.b64decode(p['state'],validate=True),LIMIT+1)
     if len(native)>LIMIT or not decoder.eof or decoder.unused_data or hashlib.sha256(native).hexdigest()!=p['sha256']:

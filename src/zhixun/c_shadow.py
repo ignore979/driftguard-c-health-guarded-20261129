@@ -17,6 +17,8 @@ from zhixun.data import digest,write_json
 def prefix(parent):
     model=copy.deepcopy(parent)
     model.meta.pop(HEAD_KEY,None)
+    model.meta.pop('dg_generalization_readout_v3',None)
+    if hasattr(model,'generalization_booster'):del model.generalization_booster
     if hasattr(model,'booster'):del model.booster
     model.__class__=Model
     return model
@@ -30,7 +32,7 @@ def continuation(parent,training,validation,state,index,deadline,panel_revision,
             previous=json.loads(receipt_file.read_text(encoding='utf-8'))
             if digest(checkpoint)!=previous['checkpoint_sha256']:raise ValueError('Search checkpoint digest mismatch')
             search=Model.load(checkpoint)
-            if search.meta.get('profile')!='C' or HEAD_KEY in search.meta:raise ValueError('Search checkpoint identity mismatch')
+            if search.meta.get('profile')!='C' or HEAD_KEY in search.meta or 'dg_generalization_readout_v3' in search.meta:raise ValueError('Search checkpoint identity mismatch')
             if not np.array_equal(search.mean,parent.mean) or not np.array_equal(search.scale,parent.scale):
                 raise ValueError('Search checkpoint scaling differs from received primary')
             if search.meta['paths']!=parent.meta['paths']:raise ValueError('Search checkpoint feature schema differs')

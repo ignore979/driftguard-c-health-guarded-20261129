@@ -20,6 +20,7 @@ from zhixun.c_round import measure_c, quality_gate
 from zhixun.c_round_model import continue_c, promote_c, OPERATING_SETTING
 from zhixun.c_model import c_metrics
 from zhixun.phase2_models import enable_stage_head
+from zhixun.generalization_readout import enable_readout
 from zhixun.stage_calibration import (enable_calibration, fit_gas_calibration, fit_bearing_safety,
                                        GAS_KEY as GAS_CALIBRATION, SAFETY_KEY as BEARING_SAFETY)
 from zhixun.c_risk_calibration import risk_calibrate
@@ -34,7 +35,7 @@ _MODELS: dict[Path, Model] = {}
 
 
 def load_model(file: Path) -> Model:
-    return enable_calibration(enable_stage_head(enable_bounded_boost(enable_gas_head(Model.load(file)))))
+    return enable_readout(enable_calibration(enable_stage_head(enable_bounded_boost(enable_gas_head(Model.load(file))))))
 
 
 def measurements(task, model, panel):
@@ -48,10 +49,12 @@ def measurements(task, model, panel):
         result = measure_b(values, panel.y)
         return result["overall"], result
     detail = _guard_panel(values, panel.y)
-    if os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1' and OPERATING_SETTING in model.meta['paths']:
+    if (os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1' or os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1') and OPERATING_SETTING in model.meta['paths']:
         regime = np.rint(panel.x[:, model.meta['paths'].index(OPERATING_SETTING)]).astype(int)
         detail['conditions'] = {str(g): c_metrics(values[regime == g], panel.y[regime == g])
                                 for g in np.unique(regime) if np.sum(regime == g) >= 30}
+    if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1' and np.any(panel.y>=200):
+        detail['long_life']=c_metrics(values[panel.y>=200],panel.y[panel.y>=200])
     return measure_c(values, panel.y), detail
 
 
@@ -114,6 +117,20 @@ def decision(task, origin, before, after, before_detail, after_detail):
             else:
                 checks['condition_rmse_within_half_percent'] = all(new_groups[g]['rmse'] <= old_groups[g]['rmse'] * 1.005 + 1e-9 for g in old_groups)
         check['pass'] = all(checks.values())
+    if task == 'C' and os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
+        checks=check['checks']
+        checks['nasa_not_worse_vs_parent']=after_detail['overall']['nasa_reference_sum']<=before_detail['overall']['nasa_reference_sum']
+        for key in ('rmse','overestimate_p95'):
+            a,b=after_detail['lifetime']['0-50'],before_detail['lifetime']['0-50']
+            if a is not None and b is not None:checks['near_parent_'+key]=a[key]<=b[key]+1e-9
+        old,new=before_detail.get('conditions',{}),after_detail.get('conditions',{})
+        if old and old.keys()==new.keys():
+            checks['worst_condition_not_worse']=max(v['rmse'] for v in new.values())<=max(v['rmse'] for v in old.values())+1e-9
+            checks['mean_condition_not_worse']=np.mean([v['rmse'] for v in new.values()])<=np.mean([v['rmse'] for v in old.values()])+1e-9
+            checks['each_condition_within_half_percent']=all(new[g]['rmse']<=old[g]['rmse']*1.005+1e-9 for g in old)
+        if 'long_life' in before_detail and 'long_life' in after_detail:
+            checks['long_life_rmse_not_worse']=after_detail['long_life']['rmse']<=before_detail['long_life']['rmse']+1e-9
+        check['pass']=all(checks.values())
     return check["pass"], [key for key, passed in check["checks"].items() if not passed]
 
 
@@ -227,9 +244,14 @@ def train(rnd):
     losses = []
     receipt = None
     try:
-        if task == 'C' and os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
+        if task == 'C' and (os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1' or os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1'):
             from zhixun.c_shadow import continuation
             model, losses, method = continuation(parent,training,validation,state,iteration,deadline,revision,measurements)
+            if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
+                from zhixun.c_generalization_runtime import complete_candidate
+                model,complete=complete_candidate(model,training,iteration,deadline)
+                method['complete_generalization_candidate']=complete
+                method['strategy']='confirmed_native_search_plus_generalization_readout'
         else:
             model, losses, method = candidate_for(task, parent, training, iteration, deadline)
     except TimeoutError:
@@ -240,7 +262,7 @@ def train(rnd):
     else:
         after, detail = measurements(task, model, validation)
         eligible, violations = decision(task, origin, before, after, before_details, detail)
-        if task == "C" and (iteration == len(C_SCHEDULE) or os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1'):
+        if task == "C" and os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') != '1' and (iteration == len(C_SCHEDULE) or os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1'):
             extended, report = end_c_candidate(
                 model, detail, parent, before_details, eligible, training, validation, deadline,
             )

@@ -237,11 +237,11 @@ def run(args):
     registration.update(seed=42, code_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                         runtime_sources={name: digest(ROOT/'src/zhixun'/name) for name in
                                          ('contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py',
-                                          'phase2_models.py','stage_calibration.py','c_model.py','c_round_model.py','c_shadow.py')},
+                                          'phase2_models.py','stage_calibration.py','c_model.py','c_round_model.py','c_shadow.py','generalization_readout.py','c_generalization_runtime.py')},
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
                         new_annotation_rows=0)
-    registration['stage_policy'] = {'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
+    registration['stage_policy'] = {'C_generalization_readout':os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT','0'),'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
                                     'C_risk_readout': os.environ.get('DRIFTGUARD_C_RISK_READOUT', '0'),
                                     'C_head_aware': os.environ.get('DRIFTGUARD_C_HEAD_AWARE', '0'),
                                     'C_joint_refresh': os.environ.get('DRIFTGUARD_C_JOINT_REFRESH', '0'),
@@ -249,6 +249,11 @@ def run(args):
                                     'C_confirmed_shadow': os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW', '0'),
                                     'A_gain_calibration': os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION', '0'),
                                     'B_failure_safety': os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY', '0')}
+    if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
+        registration['generalization_contract']={'parent_search':'separately confirmed native trajectory in SDK-hashed state',
+            'candidate':'condition-normalized residual readout, share .5 and positive-action ceiling250, legacy tree/risk at round10',
+            'deployment_gate':'main improves; MAE, NASA, near risk, worst/mean physical condition and long-life RMSE nonregression; each condition within .5%; host and Sampler required',
+            'offline_screen':'selected training folds0/1 plus separate engine confirmation fold2 and frozen public; no public fitting'}
     if os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
         registration['shadow_policy_contract'] = {
             'search_state': 'raw CPU continuation, validated separately and saved in SDK-hashed state; never directly deployed',
