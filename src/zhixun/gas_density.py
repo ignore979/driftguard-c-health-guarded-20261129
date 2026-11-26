@@ -20,7 +20,11 @@ class DensityGasModel(CalibratedGasModel):
         logits=(1-base['share'])*original+base['share']*self.gas_readout.logits(x)+np.asarray(base['bias'])
         p=self.meta[KEY];d=distance(representation(self,x),p)
         penalty=p['alpha']*np.maximum(d/np.asarray(p['reference'])-1.,0.)
-        if p['toluene_only']:
+        if p.get('relative_only',False):
+            index=self.meta['classes'].index('Toluene');norm=d/np.asarray(p['reference'])
+            other=np.min(np.delete(norm,index,axis=1),axis=1)
+            penalty[:]=0.;penalty[:,index]=p['alpha']*np.maximum(norm[:,index]-other-p['relative_margin'],0.)
+        elif p['toluene_only']:
             mask=np.zeros(6);mask[self.meta['classes'].index('Toluene')]=1;penalty*=mask
         logits-=penalty;logits-=logits.max(axis=1,keepdims=True)
         prob=np.exp(logits);return prob/prob.sum(axis=1,keepdims=True)
@@ -35,7 +39,7 @@ def enable_density(model):
         if a.shape!=shape or not np.isfinite(a).all() or name!='center' and np.any(a<=0):raise ValueError('Invalid density array')
     model.__class__=DensityGasModel;return model
 
-def fit_density(parent,x,y,*,alpha=1.,shrink=.5,toluene_only=True):
+def fit_density(parent,x,y,*,alpha=1.,shrink=.5,toluene_only=True,relative_only=False,relative_margin=0.):
     if GAS_KEY not in parent.meta or np.any(np.bincount(y,minlength=6)<3):raise ValueError('Density needs a trained gas parent and real class support')
     model=copy.deepcopy(parent);rng=np.random.default_rng(43)
     augmented=[x]+[x*np.exp(rng.normal(0,.06,x.shape[1])) for _ in range(6)]
@@ -44,8 +48,8 @@ def fit_density(parent,x,y,*,alpha=1.,shrink=.5,toluene_only=True):
     center=np.array([np.median(z[labels==i],axis=0) for i in range(6)])
     variance=np.array([shrink*global_var+(1-shrink)*z[labels==i].var(axis=0) for i in range(6)])
     p={'alpha':alpha,'shrink':shrink,'toluene_only':toluene_only,'center':center.tolist(),
-       'variance':np.maximum(variance,.02).tolist(),'seed':43,'augmentation_noise':.06}
+       'variance':np.maximum(variance,.02).tolist(),'seed':43,'augmentation_noise':.06,'relative_only':relative_only,'relative_margin':relative_margin}
     d=distance(z,p);p['reference']=[max(float(np.quantile(d[labels==i,i],.95)),.01) for i in range(6)]
     model.meta[KEY]=p
     return enable_density(model),{'strategy':'train_only_class_density','fit_rows':len(y),'derived_fit_rows':len(labels),
-                                 'alpha':alpha,'shrink':shrink,'toluene_only':toluene_only,'seed':43}
+                                 'alpha':alpha,'shrink':shrink,'toluene_only':toluene_only,'seed':43,'relative_only':relative_only,'relative_margin':relative_margin}
