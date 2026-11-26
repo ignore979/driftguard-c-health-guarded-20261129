@@ -17,7 +17,10 @@ from zhixun.a_next_round import train_candidate as train_a
 from zhixun.b_round_model import continue_b, measure_b, promote_b
 from zhixun.c_boost_runtime import HEAD_KEY as C_HEAD_KEY, boost_checks, enable_bounded_boost, fit_bounded_boost
 from zhixun.c_round import measure_c, quality_gate
-from zhixun.c_round_model import continue_c, promote_c
+from zhixun.c_round_model import continue_c, promote_c, OPERATING_SETTING
+from zhixun.c_model import c_metrics
+from zhixun.phase2_models import enable_stage_head
+from zhixun.stage_calibration import enable_calibration
 from zhixun.c_risk_calibration import risk_calibrate
 from zhixun.contest_c_runtime import C_SCHEDULE, _guard_panel, parse_choice
 from zhixun.contest_runtime import PREDICT_ARGV, TASKS, rows_dataset
@@ -30,7 +33,7 @@ _MODELS: dict[Path, Model] = {}
 
 
 def load_model(file: Path) -> Model:
-    return enable_bounded_boost(enable_gas_head(Model.load(file)))
+    return enable_calibration(enable_stage_head(enable_bounded_boost(enable_gas_head(Model.load(file)))))
 
 
 def measurements(task, model, panel):
@@ -41,7 +44,12 @@ def measurements(task, model, panel):
     if task == "B":
         result = measure_b(values, panel.y)
         return result["overall"], result
-    return measure_c(values, panel.y), _guard_panel(values, panel.y)
+    detail = _guard_panel(values, panel.y)
+    if os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1' and OPERATING_SETTING in model.meta['paths']:
+        regime = np.rint(panel.x[:, model.meta['paths'].index(OPERATING_SETTING)]).astype(int)
+        detail['conditions'] = {str(g): c_metrics(values[regime == g], panel.y[regime == g])
+                                for g in np.unique(regime) if np.sum(regime == g) >= 30}
+    return measure_c(values, panel.y), detail
 
 
 def candidate_for(task, parent, training, index, deadline):
@@ -62,24 +70,45 @@ def decision(task, origin, before, after, before_detail, after_detail):
     if task == "B":
         check = promote_b(origin, before_detail, after_detail)
     elif after_detail["lifetime"]["0-50"] is None:
-        return quality_gate(before, after)
+        use, violations = quality_gate(before, after)
+        check = {'pass': use, 'checks': {key: False for key in violations}}
     else:
         check = promote_c(origin, before_detail, after_detail)
+    if task == 'C' and os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1':
+        checks = check['checks']
+        checks['nasa_not_worse_vs_parent'] = after_detail['overall']['nasa_reference_sum'] <= before_detail['overall']['nasa_reference_sum']
+        an, bn = after_detail['lifetime']['0-50'], before_detail['lifetime']['0-50']
+        if an is not None and bn is not None:
+            for key in ('rmse', 'overestimate_p95'):
+                checks['near_parent_'+key] = an[key] <= bn[key] + 1e-9
+        old_groups, new_groups = before_detail.get('conditions', {}), after_detail.get('conditions', {})
+        if old_groups and old_groups.keys() == new_groups.keys():
+            checks['worst_condition_rmse_not_worse'] = max(v['rmse'] for v in new_groups.values()) <= max(v['rmse'] for v in old_groups.values()) + 1e-9
+            checks['condition_rmse_within_half_percent'] = all(new_groups[g]['rmse'] <= old_groups[g]['rmse'] * 1.005 + 1e-9 for g in old_groups)
+        check['pass'] = all(checks.values())
     return check["pass"], [key for key, passed in check["checks"].items() if not passed]
 
 
 def end_c_candidate(model, detail, parent, before_detail, eligible, training, validation, deadline):
     reference, reference_detail = (model, detail) if eligible else (parent, before_detail)
-    if C_HEAD_KEY in reference.meta:
-        return model, {"result": "already_extended"}
+    fit_reference = reference
+    refreshing = C_HEAD_KEY in reference.meta
+    if refreshing:
+        if os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') != '1':
+            return model, {"result": "already_extended"}
+        fit_reference = copy.deepcopy(reference)
+        fit_reference.meta.pop(C_HEAD_KEY)
+        fit_reference.__class__ = Model
+        if hasattr(fit_reference, 'booster'):
+            del fit_reference.booster
     try:
-        updated, report = fit_bounded_boost(reference, training.x, training.y, deadline=deadline)
+        updated, report = fit_bounded_boost(fit_reference, training.x, training.y, deadline=deadline)
     except TimeoutError:
         return model, {"result": "deadline", "reference": "continuation" if eligible else "parent"}
     after, updated_detail = measurements("C", updated, validation)
     checks = boost_checks(reference_detail, updated_detail)
     use = all(checks.values())
-    report.update(result="passed" if use else "guard_rejected", checks=checks,
+    report.update(result="passed" if use else "guard_rejected", checks=checks, refreshing=refreshing,
                   reference="continuation" if eligible else "parent",
                   reference_metrics=reference_detail, candidate_metrics=updated_detail)
     return updated if use else model, report
@@ -162,7 +191,7 @@ def train(rnd):
     else:
         after, detail = measurements(task, model, validation)
         eligible, violations = decision(task, origin, before, after, before_details, detail)
-        if task == "C" and iteration == len(C_SCHEDULE):
+        if task == "C" and (iteration == len(C_SCHEDULE) or os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1'):
             extended, report = end_c_candidate(
                 model, detail, parent, before_details, eligible, training, validation, deadline,
             )

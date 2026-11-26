@@ -232,6 +232,8 @@ def run(args):
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
                         new_annotation_rows=0)
+    registration['stage_policy'] = {'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
+                                    'C_risk_readout': os.environ.get('DRIFTGUARD_C_RISK_READOUT', '0')}
     if args.image_tag:
         registration["image_id"] = subprocess.check_output(
             ["docker", "image", "inspect", "--format", "{{.Id}}", args.image_tag], encoding="utf-8",
