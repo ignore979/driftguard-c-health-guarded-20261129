@@ -20,7 +20,8 @@ from zhixun.c_round import measure_c, quality_gate
 from zhixun.c_round_model import continue_c, promote_c, OPERATING_SETTING
 from zhixun.c_model import c_metrics
 from zhixun.phase2_models import enable_stage_head
-from zhixun.stage_calibration import enable_calibration
+from zhixun.stage_calibration import (enable_calibration, fit_gas_calibration, fit_bearing_safety,
+                                       GAS_KEY as GAS_CALIBRATION, SAFETY_KEY as BEARING_SAFETY)
 from zhixun.c_risk_calibration import risk_calibrate
 from zhixun.contest_c_runtime import C_SCHEDULE, _guard_panel, parse_choice
 from zhixun.contest_runtime import PREDICT_ARGV, TASKS, rows_dataset
@@ -54,9 +55,18 @@ def measurements(task, model, panel):
 
 def candidate_for(task, parent, training, index, deadline):
     if task == "A":
-        return train_a(parent, training, index, deadline)
+        model, losses, info = train_a(parent, training, index, deadline)
+        if os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1' or GAS_CALIBRATION in parent.meta:
+            settings = parent.meta.get(GAS_CALIBRATION, {'noise': .04, 'share': .85, 'toluene_penalty': 1.})
+            model, calibration = fit_gas_calibration(model, training.x, training.y, **{k: settings[k] for k in ('noise','share','toluene_penalty')})
+            info['stage_calibration'] = calibration
+        return model, losses, info
     if task == "B":
         model, _, info = continue_b(parent, training.x, training.y, deadline=deadline)
+        if os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY') == '1' or BEARING_SAFETY in parent.meta:
+            settings = parent.meta.get(BEARING_SAFETY, {'threshold': .75, 'strength': .75})
+            model, safety = fit_bearing_safety(model, training.x, training.y, threshold=settings['threshold'],strength=settings['strength'])
+            info['failure_safety'] = safety
         return model, [], info
     epochs, rate = C_SCHEDULE[min(index, len(C_SCHEDULE)) - 1]
     return continue_c(parent, training.x, training.y, epochs=epochs, learning_rate=rate,
@@ -67,9 +77,19 @@ def candidate_for(task, parent, training, index, deadline):
 def decision(task, origin, before, after, before_detail, after_detail):
     if task == "A":
         eligible, rule = gas_promotion(before, after, before_detail, after_detail)
+        if os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1':
+            if after_detail['Toluene']['precision'] < before_detail['Toluene']['precision']:
+                return False, ['toluene_precision_regressed']
+            labels=[k for k,v in before_detail.items() if isinstance(v,dict) and v.get('support',0)>0]
+            if min(after_detail[k]['f1'] for k in labels) < min(before_detail[k]['f1'] for k in labels):
+                return False, ['worst_observed_class_f1_regressed']
         return eligible, [] if eligible else [rule]
     if task == "B":
         check = promote_b(origin, before_detail, after_detail)
+        if os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY') == '1' and before_detail['near_failure'] is not None:
+            for key in ('rmse','overestimate_p95'):
+                check['checks']['near_parent_'+key] = after_detail['near_failure'][key] <= before_detail['near_failure'][key] + 1e-9
+            check['pass'] = all(check['checks'].values())
     elif after_detail["lifetime"]["0-50"] is None:
         use, violations = quality_gate(before, after)
         check = {'pass': use, 'checks': {key: False for key in violations}}
@@ -92,6 +112,10 @@ def decision(task, origin, before, after, before_detail, after_detail):
 
 def end_c_candidate(model, detail, parent, before_detail, eligible, training, validation, deadline):
     reference, reference_detail = (model, detail) if eligible else (parent, before_detail)
+    if os.environ.get('DRIFTGUARD_C_JOINT_REFRESH') == '1':
+        # Test the complete MLP+refitted-tree proposal. Its stale-tree intermediate
+        # need not pass deployment gates; only the complete candidate is exposed.
+        reference, reference_detail = model, before_detail
     fit_reference = reference
     refreshing = C_HEAD_KEY in reference.meta
     if refreshing:
@@ -204,7 +228,7 @@ def train(rnd):
                     model, after, detail, eligible, violations = extended, extended_after, extended_detail, use, []
                 else:
                     report.update(result="promotion_rejected", violations=violations_extended)
-            if os.environ.get('DRIFTGUARD_C_RISK_READOUT') == '1':
+            if os.environ.get('DRIFTGUARD_C_RISK_READOUT') == '1' and (os.environ.get('DRIFTGUARD_C_READOUT_END_ONLY') != '1' or iteration == len(C_SCHEDULE)):
                 reference, reference_detail = (model, detail) if eligible else (parent, before_details)
                 calibrated = copy.deepcopy(reference)
                 try:

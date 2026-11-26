@@ -22,7 +22,7 @@ def engine_weights(engine: np.ndarray, regime: np.ndarray) -> np.ndarray:
 
 def fit_epoch(
     model: Model, x: np.ndarray, y: np.ndarray, weights: np.ndarray,
-    *, near_weight: float = 1.0, tail_weight: float = 0.0,
+    *, near_weight: float = 1.0, tail_weight: float = 0.0, near_target: np.ndarray | None = None,
 ) -> float:
     """Run one original Adam epoch with optional asymmetric regression loss."""
     if (
@@ -32,6 +32,9 @@ def fit_epoch(
         or not np.isclose(weights.mean(), 1) or not 1 <= near_weight <= 5 or not 0 <= tail_weight <= 1
     ):
         raise ValueError("Invalid C continuation input")
+    if near_target is not None and (near_target.shape != y.shape or not np.isfinite(near_target).all()):
+        raise ValueError('Invalid true-RUL reference for the near-failure loss')
+    true_rul = y if near_target is None else near_target
     target = (y - model.meta["target_mean"]) / model.meta["target_scale"]
     normalized = model.normalized(x)
     rng = np.random.default_rng(np.random.SeedSequence([model.meta["seed"], model.meta["epochs"]]))
@@ -43,7 +46,7 @@ def fit_epoch(
         batch = normalized[rows]
         hidden, raw = model.forward(batch)
         error = raw[:, 0] - target[rows]
-        effective = np.where((y[rows] < 50) & (error > 0), near_weight, 1.0) * weights[rows]
+        effective = np.where((true_rul[rows] < 50) & (error > 0), near_weight, 1.0) * weights[rows]
         # A smooth extra tail penalty reduces pressure from very large raw score exponents.
         coefficient = tail_weight * np.where(error > 0, 1.3, 1.0)
         abs_error = np.abs(error)

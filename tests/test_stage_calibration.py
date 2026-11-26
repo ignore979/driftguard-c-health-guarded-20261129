@@ -7,6 +7,13 @@ from zhixun.a_gas_runtime import fit_gas_head,enable_gas_head
 from zhixun.stage_calibration import GAS_KEY,SAFETY_KEY,fit_gas_calibration,fit_bearing_safety,enable_calibration
 
 class StageCalibrationTests(unittest.TestCase):
+    def test_augmentation_does_not_fake_rare_class_support(self):
+        rng=np.random.default_rng(42);x=rng.normal(size=(12,128));y=np.tile(np.arange(6),2)
+        parent=Model('classification',[str(i) for i in range(128)],['Ethanol','Ethylene','Ammonia','Acetaldehyde','Acetone','Toluene'],x,y)
+        parent.meta['profile']='A';model,audit=fit_gas_calibration(parent,x,y,noise=.1)
+        self.assertNotIn(GAS_KEY,model.meta)
+        self.assertIn('insufficient_real_class_support',audit['strategy'])
+
     def test_gain_calibration_keeps_cpu_parameters_and_roundtrips(self):
         rng=np.random.default_rng(42);x=rng.normal(size=(120,128));y=np.tile(np.arange(6),20)
         parent=Model('classification',[str(i) for i in range(128)],['Ethanol','Ethylene','Ammonia','Acetaldehyde','Acetone','Toluene'],x,y)

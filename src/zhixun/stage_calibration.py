@@ -24,6 +24,7 @@ class CalibratedGasModel(GasReadoutModel):
 class BearingSafetyModel(Model):
     def predict(self,x):
         base=Model.predict(self,x);p=self.meta[SAFETY_KEY]
+        if not len(base):return base
         q=self.failure_booster.predict(physical_features(self,x),num_threads=1)
         if np.any((q<0)|(q>1)) or not np.isfinite(q).all():raise ValueError('Invalid failure probability')
         risk=np.clip((q-p['threshold'])/(1-p['threshold']),0,1)
@@ -52,6 +53,8 @@ def enable_calibration(model):
 
 def fit_gas_calibration(parent,x,y,*,noise=.0,share=.85,toluene_penalty=.5):
     model=copy.deepcopy(parent)
+    if np.any(np.bincount(y,minlength=6)<3):
+        return enable_calibration(model),{'strategy':'insufficient_real_class_support_retained_readout','original_training_rows':len(x)}
     if noise:
         rng=np.random.default_rng(42)
         augmented=[x]

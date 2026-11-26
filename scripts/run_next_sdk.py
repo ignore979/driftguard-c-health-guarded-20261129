@@ -234,7 +234,11 @@ def run(args):
                         new_annotation_rows=0)
     registration['stage_policy'] = {'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
                                     'C_risk_readout': os.environ.get('DRIFTGUARD_C_RISK_READOUT', '0'),
-                                    'C_head_aware': os.environ.get('DRIFTGUARD_C_HEAD_AWARE', '0')}
+                                    'C_head_aware': os.environ.get('DRIFTGUARD_C_HEAD_AWARE', '0'),
+                                    'C_joint_refresh': os.environ.get('DRIFTGUARD_C_JOINT_REFRESH', '0'),
+                                    'C_readout_end_only': os.environ.get('DRIFTGUARD_C_READOUT_END_ONLY', '0'),
+                                    'A_gain_calibration': os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION', '0'),
+                                    'B_failure_safety': os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY', '0')}
     if args.image_tag:
         registration["image_id"] = subprocess.check_output(
             ["docker", "image", "inspect", "--format", "{{.Id}}", args.image_tag], encoding="utf-8",

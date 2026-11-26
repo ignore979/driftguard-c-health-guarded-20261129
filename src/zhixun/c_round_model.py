@@ -68,7 +68,8 @@ def continue_c(
             losses.extend(model.fit(x, fit_target, 1))
         else:
             losses.append(fit_epoch(model, x, fit_target, weights, near_weight=1.5 if strategy == "tail" else 1.,
-                                    tail_weight=.18 if strategy == "tail" else 0.))
+                                    tail_weight=.18 if strategy == "tail" else 0.,
+                                    near_target=y if respect_frozen_head else None))
     if monotonic() >= deadline:
         raise TimeoutError("C round overran its training budget")
     count = math.ceil(len(y) / parent.meta["batch_size"])
