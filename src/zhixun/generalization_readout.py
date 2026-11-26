@@ -38,6 +38,8 @@ def features(model,x,payload,base):
 
 def correction(base,raw,p):
     delta=raw-base if p['target']=='direct' else raw
+    if p.get('up_ceiling') is not None:
+        delta=np.minimum(delta,np.maximum(p['up_ceiling']-base,0.)/p['share'])
     if p['guard_near']:
         low,high=(40.,100.) if p['task']=='C' else (100.,400.)
         delta=np.where(delta>0,delta*np.clip((base-low)/(high-low),0,1),delta)

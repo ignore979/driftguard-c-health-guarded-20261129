@@ -123,15 +123,19 @@ def record(study, name, config, operation):
         rec.log(999, {**scalar_points(result['resources'], 'resources'), 'execution/completed': int(result['status'] == 'completed')})
         rec.finish(failed=result['status'] != 'completed')
         write_json(folder / 'result.json', result)
-        try:
-            sync = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(Path(__file__)), '--sync', str(folder)],
-                                  cwd=ROOT, capture_output=True, encoding='utf-8', timeout=165)
-            if sync.returncode:
-                raise RuntimeError('Sync subprocess failed; original journal retained')
-            receipt = json.loads((folder / 'swanlab_publication.json').read_text(encoding='utf-8'))
-        except Exception as exc:
-            receipt = {'status': 'sync_pending', 'failure': type(exc).__name__, 'cloud_record_verified': False}
-            write_json(folder / 'sync_pending.json', receipt)
+        if os.environ.get('DRIFTGUARD_DEFER_SWANLAB_SYNC') == '1':
+            receipt={'status':'sync_pending','cloud_record_verified':False,'reason':'batch_sync_after_full_study'}
+            write_json(folder/'sync_pending.json',receipt)
+        else:
+            try:
+                sync = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(Path(__file__)), '--sync', str(folder)],
+                                      cwd=ROOT, capture_output=True, encoding='utf-8', timeout=165)
+                if sync.returncode:
+                    raise RuntimeError('Sync subprocess failed; original journal retained')
+                receipt = json.loads((folder / 'swanlab_publication.json').read_text(encoding='utf-8'))
+            except Exception as exc:
+                receipt = {'status': 'sync_pending', 'failure': type(exc).__name__, 'cloud_record_verified': False}
+                write_json(folder / 'sync_pending.json', receipt)
         print('RECORD', name, receipt.get('status'), receipt.get('cloud_url', ''), flush=True)
     return result
 
