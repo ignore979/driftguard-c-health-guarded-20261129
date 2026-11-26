@@ -195,6 +195,8 @@ def resume_from(previous, registration, parent_file, descriptor):
         if not files:
             raise ValueError("Saved rehearsal state missing")
         state_sha = "sha256:" + hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+        if reports[-1].get("confirmed_state_sha256",state_sha) != state_sha:
+            raise ValueError("Saved confirmed SDK state differs from its acknowledged digest")
     return reports, history, parent_file, descriptor, state, state_sha
 
 
@@ -313,7 +315,7 @@ def run(args):
         adopted = audit["select"] == "candidate"
         if adopted:
             parent_file, desc = host.candidate_dir / "checkpoint.npz", host.candidate
-        audit.update(local_ack=True, sampler_call=host.calls[0], elapsed_seconds=time.perf_counter()-start,
+        audit.update(local_ack=True, confirmed_state_sha256=state_sha, sampler_call=host.calls[0], elapsed_seconds=time.perf_counter()-start,
                      selected_checkpoint_sha256=digest(parent_file), timeout_injected=host.inject_timeout)
         reports.append(audit)
         write_json(dest / "audit.json", audit)
