@@ -17,7 +17,8 @@
     "DRIFTGUARD_C_JOINT_REFRESH": "0",
     "DRIFTGUARD_C_READOUT_END_ONLY": "0",
     "DRIFTGUARD_C_CONFIRMED_SHADOW": "0",
-    "DRIFTGUARD_C_GENERALIZATION_READOUT": "1"
+    "DRIFTGUARD_C_GENERALIZATION_READOUT": "1",
+    "DRIFTGUARD_C_CONTROL_RISK_ENVELOPE": "1"
   },
   "selected_checkpoints": {
     "A": "artifacts/a-study-sdk-20261126T121657-f5b7/A-docker-fixture/checkpoint.npz",
@@ -75,5 +76,20 @@
     "output_tokens_before": 453,
     "output_tokens_after": 454,
     "adoption": "previous_under_preregistered_rule"
+  },
+  "control_risk_tradeoff": {
+    "preregistered_before_new_replay": true,
+    "strict_ablation": "artifacts/c-study-sdk-20261126T143823-27f9/C-docker-fixture/result.json",
+    "final_NASA_reference": "same-panel original-strategy control and origin; may rise from an early low-risk Pareto point",
+    "protected_vs_deployed_parent": [
+      "RMSE",
+      "MAE",
+      "near_RMSE",
+      "near_overestimate_P95",
+      "long_RUL_RMSE",
+      "worst_condition_RMSE",
+      "mean_condition_RMSE"
+    ],
+    "acceptance": "four-way final gates against phase2 plus mean/worst trajectory improvement; disclose NASA transition"
   }
 }
