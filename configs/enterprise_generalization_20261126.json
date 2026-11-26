@@ -1,5 +1,5 @@
 {
-  "status": "preregistered_generalization_release_pending_Linux_and_new_Sampler_comparison",
+  "status": "Linux_ten_round_confirmed_pending_final_panel_cloud_and_sampler_benchmark",
   "base_model": "Qwen/Qwen3.8-27B",
   "sampler_checkpoint_path": "trio://run_089g3ad4ims6/sampler_weights/tri-c-20261125T142607-ed1089-sampler",
   "train_checkpoint_path": "trio://run_089g3ad4ims6/weights/tri-c-20261125T142607-ed1089-train",
@@ -21,11 +21,11 @@
     "DRIFTGUARD_C_CONTROL_RISK_ENVELOPE": "1"
   },
   "selected_checkpoints": {
-    "A": "artifacts/a-study-sdk-20261126T121657-f5b7/A-docker-fixture/checkpoint.npz",
-    "B": "artifacts/b-study-sdk-20261126T122457-3d6a/B-docker-fixture/checkpoint.npz",
-    "C": "artifacts/c-study-sdk-20261126T141907-3baa/C-fixture/checkpoint.npz"
+    "A": "artifacts/a-study-sdk-20261126T144653-87f1/A-docker-fixture/checkpoint.npz",
+    "B": "artifacts/b-study-sdk-20261126T144703-0a91/B-docker-fixture/checkpoint.npz",
+    "C": "artifacts/c-study-sdk-20261126T144713-2d80/C-docker-fixture/checkpoint.npz"
   },
-  "public_panel_scope": "provisional Windows C trajectory with confirmed Linux A/B; final release must replace all with verified Linux replay",
+  "public_panel_scope": "unchanged_authorized_fixed_public_validation_Linux_CPU",
   "windows_real_sampler_scope": "separate_CPU_training_trajectory_on_same_public_panel_not_bitwise_Linux_training_reproduction",
   "adoption": {
     "A": "gain04_blend085_toluene_penalty1",
@@ -43,7 +43,7 @@
     "New 12-step PyTRiO SFT greatly lowered heldout NLL but did not improve actions and added one heldout output token; retain previous sampler unless preregistered joint comparison supports adoption.",
     "No new platform objective score, hidden or formal metrics; C improves fixed-panel metrics and local trajectory proxies only."
   ],
-  "selection_conditions": "C training selection engine folds0/1, separate confirmation fold2 and public all main/NASA/near/long-life/worst-stage gates passed; actual SDK guards NASA and near/long risks vs deployed parent and worst/mean condition; A/B retain prior confirmed models",
+  "selection_conditions": "A/B retain confirmed phase2; C must pass main RMSE/MAE, NASA vs same-panel original-strategy control and origin, near/long risks vs both control and deployed parent, worst/mean physical conditions vs parent, separate engine confirmation and final public gates vs phase2; explicit final NASA tradeoff vs earlier point; improve mean/worst trajectory proxies",
   "recovery_evidence": {
     "interrupted_study": "c-study-sdk-20261126T121715-9184",
     "confirmed_rounds_before_interruption": 9,
