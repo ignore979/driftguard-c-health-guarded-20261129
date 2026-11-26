@@ -60,7 +60,8 @@ def candidate_for(task, parent, training, index, deadline):
         return model, [], info
     epochs, rate = C_SCHEDULE[min(index, len(C_SCHEDULE)) - 1]
     return continue_c(parent, training.x, training.y, epochs=epochs, learning_rate=rate,
-                      strategy="condition", deadline=deadline)
+                      strategy="condition", deadline=deadline,
+                      respect_frozen_head=os.environ.get('DRIFTGUARD_C_HEAD_AWARE') == '1')
 
 
 def decision(task, origin, before, after, before_detail, after_detail):

@@ -17,10 +17,10 @@ C_STRATEGIES = frozenset(("plain", "condition", "tail"))
 
 def continue_c(
     parent: Model, x: np.ndarray, y: np.ndarray, *, epochs: int, learning_rate: float,
-    strategy: str, deadline: float = math.inf,
+    strategy: str, deadline: float = math.inf, respect_frozen_head: bool = False,
 ) -> tuple[Model, list[float], dict]:
     """Continue a copied parent without access to engine IDs or validation rows."""
-    if (parent.meta.get("profile") != "C" or strategy not in C_STRATEGIES
+    if (parent.meta.get("profile") != "C" or strategy not in C_STRATEGIES or type(respect_frozen_head) is not bool
             or type(epochs) is not int or not 1 <= epochs <= 10
             or not math.isfinite(learning_rate) or not 0 < learning_rate <= .001
             or x.ndim != 2 or x.shape[1] != len(parent.meta["paths"])
@@ -55,13 +55,19 @@ def continue_c(
         audit["migration"] = "missing_setting_standard_fallback"
     losses = []
     model.meta["learning_rate"] = float(learning_rate)
+    fit_target = y
+    if respect_frozen_head and hasattr(parent, 'booster'):
+        from zhixun.c_boost_runtime import CAP_CYCLES, SOFT_SCALE
+        offset = CAP_CYCLES * np.tanh(parent.booster.predict(parent.normalized(x).astype(np.float32), num_threads=1) / SOFT_SCALE)
+        fit_target = y - offset
+        audit.update(frozen_head_aware=True, training_target_correction_max=float(np.max(np.abs(offset))))
     for _ in range(epochs):
         if monotonic() >= deadline:
             raise TimeoutError("C round training budget elapsed")
         if weights is None:
-            losses.extend(model.fit(x, y, 1))
+            losses.extend(model.fit(x, fit_target, 1))
         else:
-            losses.append(fit_epoch(model, x, y, weights, near_weight=1.5 if strategy == "tail" else 1.,
+            losses.append(fit_epoch(model, x, fit_target, weights, near_weight=1.5 if strategy == "tail" else 1.,
                                     tail_weight=.18 if strategy == "tail" else 0.))
     if monotonic() >= deadline:
         raise TimeoutError("C round overran its training budget")
