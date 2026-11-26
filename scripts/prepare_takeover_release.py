@@ -22,7 +22,16 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('output',type=Path)
     ap.add_argument('--tag',default='driftguard-enterprise-takeover:20261126')
+    ap.add_argument('--config',type=Path,default=ROOT/'configs/enterprise_takeover_20261125.json')
     args=ap.parse_args()
+    selected=json.loads(args.config.read_text(encoding='utf-8'))
+    environment=selected.get('runtime_environment', {'DRIFTGUARD_C_RISK_READOUT':'1'})
+    allowed={'DRIFTGUARD_A_GAIN_CALIBRATION','DRIFTGUARD_B_FAILURE_SAFETY','DRIFTGUARD_C_RISK_READOUT',
+             'DRIFTGUARD_C_EARLY_BOUNDED','DRIFTGUARD_C_HEAD_AWARE','DRIFTGUARD_C_JOINT_REFRESH',
+             'DRIFTGUARD_C_READOUT_END_ONLY','DRIFTGUARD_C_CONFIRMED_SHADOW'}
+    if any(key not in allowed or value not in ('0','1') for key,value in environment.items()):
+        raise ValueError('Unexpected runtime policy environment')
+    env_lines=''.join(f'ENV {key}={value}\n' for key,value in sorted(environment.items()))
     out=args.output.resolve()
     if out.exists():
         raise ValueError('Use a new independent release directory')
@@ -38,7 +47,7 @@ def main():
     shutil.copytree(ROOT/'src',context/'src',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     for name in ('harness.py','contest_submission.py'):
         shutil.copy2(ROOT.parent/'镜像构建资料'/name,context/name)
-    (context/'Dockerfile').write_text(f'FROM {BASE}\nENV DRIFTGUARD_C_RISK_READOUT=1\nCOPY src /app/src\nCOPY harness.py contest_submission.py /app/\n',encoding='utf-8')
+    (context/'Dockerfile').write_text(f'FROM {BASE}\n{env_lines}COPY src /app/src\nCOPY harness.py contest_submission.py /app/\n',encoding='utf-8')
     manifest={p.relative_to(context).as_posix():digest(p) for p in sorted(context.rglob('*')) if p.is_file()}
     write_json(out/'构建源码摘要.json',manifest)
     started=time.perf_counter()
@@ -62,9 +71,8 @@ def main():
             'source_commit':commit,'build_wall_seconds':time.perf_counter()-started,'native_runtime':json.loads(native),
             'native_linux_runtime_verified':True,'archive_validation':validation,
             'evaluated_original_sha256':ORIGINAL_SHA,'evaluated_original_unchanged':digest(original)==ORIGINAL_SHA,
-            'platform_evaluation_started':False,'official_data_hashes':data}
+            'platform_evaluation_started':False,'official_data_hashes':data,'runtime_environment':environment,'selection_config':str(args.config)}
     write_json(out/'build_status.json',status)
-    selected=json.loads((ROOT/'configs/enterprise_takeover_20261125.json').read_text(encoding='utf-8'))
     checkpoints={}
     for task,path in selected['selected_checkpoints'].items():
         dest=out/'固定公开验证选中模型'/task
@@ -72,7 +80,7 @@ def main():
         shutil.copy2(ROOT/path,dest/'checkpoint.npz')
         checkpoints[task]={'source':path,'sha256':digest(dest/'checkpoint.npz')}
     write_json(out/'checkpoint_manifest.json',checkpoints)
-    shutil.copy2(ROOT/'configs/enterprise_takeover_20261125.json',out/'Sampler与模型配置.json')
+    shutil.copy2(args.config,out/'Sampler与模型配置.json')
     tracked=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode('utf-8').split('\0')
     sources={name:(ROOT/name).read_bytes() for name in tracked if name and name!='SOURCE_SHA256.json'}
     sources['provenance/EVALUATED_SOURCE_SHA256.json']=(ROOT/'SOURCE_SHA256.json').read_bytes()

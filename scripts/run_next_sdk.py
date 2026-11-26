@@ -228,7 +228,8 @@ def run(args):
                     "validation_kind": "authorized public only", "sdk_entry_sha": digest(ROOT/"src/zhixun/contest_next_runtime.py")}
     registration.update(seed=42, code_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                         runtime_sources={name: digest(ROOT/'src/zhixun'/name) for name in
-                                         ('contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py')},
+                                         ('contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py',
+                                          'phase2_models.py','stage_calibration.py','c_model.py','c_round_model.py','c_shadow.py')},
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
                         new_annotation_rows=0)
