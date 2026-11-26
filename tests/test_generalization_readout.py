@@ -42,3 +42,25 @@ class GeneralizationReadoutTests(unittest.TestCase):
         parent=Model('regression',['a','b','c','d'],[],x,y,hidden=4,seed=42,learning_rate=.001,batch_size=8);parent.meta['profile']='B'
         with self.assertRaises(TimeoutError):fit_readout(parent,x,y,deadline=time.monotonic()-1)
         self.assertNotIn(KEY,parent.meta)
+
+    def test_cached_proposal_needs_identical_training_state_and_recovers_corruption(self):
+        from unittest.mock import patch
+        from zhixun.c_generalization_runtime import complete_candidate
+        from zhixun.data import Dataset
+        import zhixun.c_generalization_runtime as runtime
+        rng=np.random.default_rng(16);x=rng.normal(size=(240,24));x[:,21]=0.
+        y=np.maximum(0,100+10*x[:,0])
+        paths=[f'[["key","sensors"],["index",{i}]]' for i in range(21)]+[
+            '[["key","settings"],["index",0]]','[["key","settings"],["index",1]]','[["key","settings"],["index",2]]']
+        parent=Model('regression',paths,[],x,y,hidden=8,seed=42,learning_rate=.001,batch_size=64);parent.meta['profile']='C'
+        data=Dataset(tuple(map(str,range(240))),x,y,frozenset())
+        with tempfile.TemporaryDirectory() as temp,patch.object(runtime,'fit_readout',wraps=runtime.fit_readout) as fit:
+            state=Path(temp);args=dict(state=state,panel_revision='panel',raw_sha='same-native-parent')
+            first,a=complete_candidate(parent,data,1,time.monotonic()+30,**args)
+            second,b=complete_candidate(parent,data,2,time.monotonic()+30,**args)
+            self.assertFalse(a['cache_hit']);self.assertTrue(b['cache_hit']);self.assertEqual(fit.call_count,1)
+            np.testing.assert_array_equal(first.predict(x),second.predict(x))
+            (state/'c-complete-proposal/checkpoint.npz').write_bytes(b'corrupt')
+            restored,c=complete_candidate(parent,data,3,time.monotonic()+30,**args)
+            self.assertFalse(c['cache_hit']);self.assertEqual(c['cache_recovery'],'ValueError');self.assertEqual(fit.call_count,2)
+            np.testing.assert_array_equal(first.predict(x),restored.predict(x))

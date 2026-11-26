@@ -249,7 +249,7 @@ def train(rnd):
             model, losses, method = continuation(parent,training,validation,state,iteration,deadline,revision,measurements)
             if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
                 from zhixun.c_generalization_runtime import complete_candidate
-                model,complete=complete_candidate(model,training,iteration,deadline)
+                model,complete=complete_candidate(model,training,iteration,deadline,state=state,panel_revision=revision,raw_sha=method['search_checkpoint_sha256'])
                 method['complete_generalization_candidate']=complete
                 method['strategy']='confirmed_native_search_plus_generalization_readout'
         else:
