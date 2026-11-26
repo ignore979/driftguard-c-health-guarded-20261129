@@ -44,7 +44,7 @@ def correction(base,raw,p):
     if p['cap'] is not None:delta=np.clip(delta,-p['cap'],p['cap'])
     return np.maximum(0.,base+p['share']*delta)
 
-class GeneralizationReadoutModel(Model):
+class GeneralizationReadoutModel(BoundedBoostModel):
     def predict(self,x):
         base=base_predict(self,x)
         if not len(base):return base
