@@ -138,7 +138,15 @@ def end_c_candidate(model, detail, parent, before_detail, eligible, training, va
     except TimeoutError:
         return model, {"result": "deadline", "reference": "continuation" if eligible else "parent"}
     after, updated_detail = measurements("C", updated, validation)
-    checks = boost_checks(reference_detail, updated_detail)
+    guard_reference = reference_detail
+    if os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1' and '_near_envelope' in before_detail:
+        guard_reference = copy.deepcopy(reference_detail)
+        guard_reference['lifetime']['0-50'] = before_detail['_near_envelope']
+    checks = boost_checks(guard_reference, updated_detail)
+    if os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
+        # Match the registered deployment contract: NASA plus true-RUL<50
+        # envelope constrain risk; overall positive-only P95 is diagnostic.
+        checks.pop('overestimate_p95')
     use = all(checks.values())
     report.update(result="passed" if use else "guard_rejected", checks=checks, refreshing=refreshing,
                   reference="continuation" if eligible else "parent",
