@@ -34,6 +34,9 @@ def check(task, checkpoint, tag, build_sha, study):
     config = {"task": task, "scope": "authorized public prediction only", "image_archive_sha256": build_sha,
               "checkpoint_sha256": digest(checkpoint / "checkpoint.npz"), "validation_sha256": digest(panel),
               "prediction_mode": "read-only Linux SDK predict, network disabled"}
+    config.update(seed=42,code_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+                  adoption_conditions='all predictions match fixed selected checkpoints within numeric tolerance',
+                  new_annotation_rows=0,model_tokens=0)
     request = stage / "inputs.jsonl"
     with panel.open(encoding="utf-8") as source, request.open("w", encoding="utf-8") as output:
         for line in source:

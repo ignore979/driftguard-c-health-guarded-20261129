@@ -46,6 +46,12 @@ def main():
             receipt.update(status='verified', cloud_record_verified=True, cloud_url=receipt['target_url'],
                            updated_utc=datetime.now(UTC).isoformat(), **details)
             write_json(receipt_file, receipt)
+            run_file=folder/'run.json'
+            if run_file.exists():
+                run_record=json.loads(run_file.read_text(encoding='utf-8'))
+                if 'tracking' in run_record:
+                    run_record['tracking']=receipt
+                    write_json(run_file,run_record)
             print(folder.name, 'verified', receipt['cloud_url'], details['checked_scalar_points'], flush=True)
 
 
