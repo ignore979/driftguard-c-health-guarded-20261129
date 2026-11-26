@@ -237,8 +237,15 @@ def run(args):
                                     'C_head_aware': os.environ.get('DRIFTGUARD_C_HEAD_AWARE', '0'),
                                     'C_joint_refresh': os.environ.get('DRIFTGUARD_C_JOINT_REFRESH', '0'),
                                     'C_readout_end_only': os.environ.get('DRIFTGUARD_C_READOUT_END_ONLY', '0'),
+                                    'C_confirmed_shadow': os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW', '0'),
                                     'A_gain_calibration': os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION', '0'),
                                     'B_failure_safety': os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY', '0')}
+    if os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
+        registration['shadow_policy_contract'] = {
+            'search_state': 'raw CPU continuation, validated separately and saved in SDK-hashed state; never directly deployed',
+            'near_risk_limit': 'first Sampler-selected bounded model on the same public panel; reset on panel revision',
+            'stage_floor': 'worst and equal-weight mean condition RMSE nonincreasing; each condition within 5% of parent',
+            'deployment': 'overall RMSE improves, MAE and NASA do not worsen, risk envelope passes, host receipt and fixed Sampler agree'}
     if args.image_tag:
         registration["image_id"] = subprocess.check_output(
             ["docker", "image", "inspect", "--format", "{{.Id}}", args.image_tag], encoding="utf-8",

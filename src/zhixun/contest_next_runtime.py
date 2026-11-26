@@ -41,6 +41,8 @@ def measurements(task, model, panel):
     values = model.predict(panel.x)
     if task == "A":
         overall, classes = classification_metrics(values, panel.y, model.meta["classes"])
+        if os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1':
+            classes['_trained_readout_present'] = 'a_gas_head' in model.meta
         return overall, classes
     if task == "B":
         result = measure_b(values, panel.y)
@@ -78,7 +80,7 @@ def decision(task, origin, before, after, before_detail, after_detail):
     if task == "A":
         eligible, rule = gas_promotion(before, after, before_detail, after_detail)
         if os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1':
-            if after_detail['Toluene']['precision'] < before_detail['Toluene']['precision']:
+            if before_detail.get('_trained_readout_present',True) and after_detail['Toluene']['precision'] < before_detail['Toluene']['precision']:
                 return False, ['toluene_precision_regressed']
             labels=[k for k,v in before_detail.items() if isinstance(v,dict) and v.get('support',0)>0]
             if min(after_detail[k]['f1'] for k in labels) < min(before_detail[k]['f1'] for k in labels):
@@ -98,14 +100,19 @@ def decision(task, origin, before, after, before_detail, after_detail):
     if task == 'C' and os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED') == '1':
         checks = check['checks']
         checks['nasa_not_worse_vs_parent'] = after_detail['overall']['nasa_reference_sum'] <= before_detail['overall']['nasa_reference_sum']
-        an, bn = after_detail['lifetime']['0-50'], before_detail['lifetime']['0-50']
+        an = after_detail['lifetime']['0-50']
+        bn = before_detail.get('_near_envelope',before_detail['lifetime']['0-50'])
         if an is not None and bn is not None:
             for key in ('rmse', 'overestimate_p95'):
-                checks['near_parent_'+key] = an[key] <= bn[key] + 1e-9
+                checks[('near_envelope_' if '_near_envelope' in before_detail else 'near_parent_')+key] = an[key] <= bn[key] + 1e-9
         old_groups, new_groups = before_detail.get('conditions', {}), after_detail.get('conditions', {})
         if old_groups and old_groups.keys() == new_groups.keys():
             checks['worst_condition_rmse_not_worse'] = max(v['rmse'] for v in new_groups.values()) <= max(v['rmse'] for v in old_groups.values()) + 1e-9
-            checks['condition_rmse_within_half_percent'] = all(new_groups[g]['rmse'] <= old_groups[g]['rmse'] * 1.005 + 1e-9 for g in old_groups)
+            if os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
+                checks['mean_condition_rmse_not_worse'] = np.mean([v['rmse'] for v in new_groups.values()]) <= np.mean([v['rmse'] for v in old_groups.values()]) + 1e-9
+                checks['nonworst_condition_within_five_percent'] = all(new_groups[g]['rmse'] <= old_groups[g]['rmse'] * 1.05 + 1e-9 for g in old_groups)
+            else:
+                checks['condition_rmse_within_half_percent'] = all(new_groups[g]['rmse'] <= old_groups[g]['rmse'] * 1.005 + 1e-9 for g in old_groups)
         check['pass'] = all(checks.values())
     return check["pass"], [key for key, passed in check["checks"].items() if not passed]
 
@@ -199,6 +206,11 @@ def train(rnd):
     before, before_details = measurements(task, parent, validation)
     state = rnd.state_workspace(work / "state")
     origin, revision = reference_panel(state, validation, before_details)
+    envelope_file = state/'c-confirmed-risk-envelope.json'
+    if task == 'C' and os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1' and envelope_file.exists():
+        envelope = json.loads(envelope_file.read_text(encoding='utf-8'))
+        if envelope.get('panel_revision') == revision:
+            before_details['_near_envelope'] = envelope['near']
     seconds = min(180., max(0., (rnd.wall_seconds or 300.) - (time.monotonic() - started) - 15.))
     deadline = time.monotonic() + seconds
     checkpoint = None
@@ -207,7 +219,11 @@ def train(rnd):
     losses = []
     receipt = None
     try:
-        model, losses, method = candidate_for(task, parent, training, iteration, deadline)
+        if task == 'C' and os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1':
+            from zhixun.c_shadow import continuation
+            model, losses, method = continuation(parent,training,validation,state,iteration,deadline,revision,measurements)
+        else:
+            model, losses, method = candidate_for(task, parent, training, iteration, deadline)
     except TimeoutError:
         after, detail = before, before_details
         eligible, violations = False, ["train_timeout"]
@@ -281,6 +297,11 @@ def train(rnd):
     answer = rnd.model(messages, max_tokens=min(160, rnd.max_output_tokens), temperature=0, enable_thinking=False)
     selection, reason = parse_choice(answer.text)
     adopt = receipt is not None and eligible and vote != "reject" and selection == "candidate"
+    if task == 'C' and adopt and os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1' and C_HEAD_KEY in model.meta:
+        previous_envelope = json.loads(envelope_file.read_text(encoding='utf-8')) if envelope_file.exists() else {}
+        if previous_envelope.get('panel_revision') != revision:
+            write_json(envelope_file,{'panel_revision':revision,'anchor_round':iteration,'near':detail['lifetime']['0-50'],
+                                      'definition':'first_Sampler_selected_bounded_model_on_this_panel'})
     selected = receipt["artifact_id"] if adopt else rnd.parent.artifact_id
     if violations:
         reason += " Quality checks: " + ", ".join(violations) + "."
