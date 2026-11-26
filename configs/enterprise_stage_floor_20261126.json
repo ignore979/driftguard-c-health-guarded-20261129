@@ -1,5 +1,5 @@
 {
-  "status": "preregistered_stage_release_pending_Linux_verification",
+  "status": "Linux_ten_round_replay_confirmed_pending_final_cloud_audit",
   "base_model": "Qwen/Qwen3.8-27B",
   "sampler_checkpoint_path": "trio://run_089g3ad4ims6/sampler_weights/tri-c-20261125T142607-ed1089-sampler",
   "train_checkpoint_path": "trio://run_089g3ad4ims6/weights/tri-c-20261125T142607-ed1089-train",
@@ -19,11 +19,11 @@
     "DRIFTGUARD_C_CONFIRMED_SHADOW": "0"
   },
   "selected_checkpoints": {
-    "A": "artifacts/a-study-sdk-20261126T105841-317a/A-sampler/checkpoint.npz",
-    "B": "artifacts/b-study-sdk-20261126T105044-4122/B-sampler/checkpoint.npz",
-    "C": "artifacts/c-study-sdk-20261125T142027-ecb2/C-docker-fixture/checkpoint.npz"
+    "A": "artifacts/a-study-sdk-20261126T121657-f5b7/A-docker-fixture/checkpoint.npz",
+    "B": "artifacts/b-study-sdk-20261126T122457-3d6a/B-docker-fixture/checkpoint.npz",
+    "C": "artifacts/c-study-sdk-20261126T122506-7c15/C-docker-fixture/checkpoint.npz"
   },
-  "public_panel_scope": "provisional Windows A/B real fixed Sampler, prior confirmed Linux C; replace with verified Linux replay before final release",
+  "public_panel_scope": "unchanged_authorized_fixed_public_validation_Linux_CPU",
   "windows_real_sampler_scope": "separate_CPU_training_trajectory_on_same_public_panel_not_bitwise_Linux_training_reproduction",
   "adoption": {
     "A": "gain04_blend085_toluene_penalty1",
@@ -40,5 +40,14 @@
     "A aggressive Tol penalty2 public F1 .945087 was rejected by preregistered training holdout gates.",
     "C early deployment and shadow-search proposals failed final risk and condition gates and are disabled."
   ],
-  "selection_conditions": "A train-only clean CV noninferiority and gain-stress CV, public F1 and accuracy, Tol precision and class floor; B 9-bearing holdout and public main, near-failure and worst-bearing metrics; C proposals rejected, retain prior policy"
+  "selection_conditions": "A train-only clean CV noninferiority and gain-stress CV, public F1 and accuracy, Tol precision and class floor; B 9-bearing holdout and public main, near-failure and worst-bearing metrics; C proposals rejected, retain prior policy",
+  "recovery_evidence": {
+    "interrupted_study": "c-study-sdk-20261126T121715-9184",
+    "confirmed_rounds_before_interruption": 9,
+    "resumed_study": "c-study-sdk-20261126T122506-7c15",
+    "newly_executed_rounds": [
+      10
+    ],
+    "failure_type": "host missing lightgbm dependency; SDK state and selected prefix preserved"
+  }
 }
