@@ -15,6 +15,9 @@ import time
 from datetime import UTC, datetime
 from uuid import uuid4
 
+# Keep optional CPU research dependencies available to both this host and child publishers.
+_REPLAY_ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(_REPLAY_ROOT/'src'),str(_REPLAY_ROOT/'.research-deps')]
 from run_c_sdk_rehearsal import ROOT, LocalHost, PROTOCOL, Round, AutoTokenizer, pytrio
 
 from zhixun.contest_next_runtime import load_model, measurements, train
@@ -193,6 +196,7 @@ def resume_from(previous, registration, parent_file, descriptor):
 
 
 def run(args):
+    import lightgbm  # Fail before starting an experiment when the host cannot read trained heads.
     task = args.task
     metadata = verify_inputs(task, ROOT)
     source = ROOT / "data" / task
@@ -213,6 +217,7 @@ def run(args):
     study = ROOT / "artifacts" / name
     stage = study / f"{task}-{mode}"
     stage.mkdir(parents=True)
+    args._study = study
     print("STUDY", study, flush=True)
     for kind in ("train", "validation"):
         projection(source / f"{kind}.jsonl", study / f"{kind}.jsonl")
@@ -338,7 +343,13 @@ def main():
         parser.error("Docker fixture runs use the local stand-in host")
     if args.fixture_timeout_round and args.sampler_run:
         parser.error('Timeout injection is restricted to fixtures')
-    run(args)
+    try:
+        run(args)
+    except BaseException as exc:
+        if getattr(args, '_study', None) is not None:
+            from record_sdk_interruption import preserve_interruption
+            preserve_interruption(args._study, type(exc).__name__)
+        raise
 
 
 if __name__ == "__main__":
