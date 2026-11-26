@@ -81,7 +81,7 @@ def materialize(arm: Path) -> tuple[dict, Path]:
     except BaseException:
         swanlab.finish(state="crashed")
         raise
-    swanlab.finish(state="success")
+    swanlab.finish(state="crashed" if result.get("status") == "interrupted" or (arm/"failure.json").exists() else "success")
     return config, log_root
 
 

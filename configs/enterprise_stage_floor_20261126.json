@@ -1,5 +1,5 @@
 {
-  "status": "Linux_ten_round_replay_confirmed_pending_final_cloud_audit",
+  "status": "locally_verified_Linux_and_fixed_sampler_not_platform_evaluated",
   "base_model": "Qwen/Qwen3.8-27B",
   "sampler_checkpoint_path": "trio://run_089g3ad4ims6/sampler_weights/tri-c-20261125T142607-ed1089-sampler",
   "train_checkpoint_path": "trio://run_089g3ad4ims6/weights/tri-c-20261125T142607-ed1089-train",
@@ -49,5 +49,13 @@
       10
     ],
     "failure_type": "host missing lightgbm dependency; SDK state and selected prefix preserved"
+  },
+  "phase2_verified_runs": {
+    "A_real_sampler": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/bukdo9d7",
+    "B_real_sampler": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/40r2ax0q",
+    "C_real_sampler": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/jh29t7jf",
+    "A_four_way": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/guckdeod",
+    "B_four_way": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/b05dhgit",
+    "C_four_way": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/ihdroqsd"
   }
 }
