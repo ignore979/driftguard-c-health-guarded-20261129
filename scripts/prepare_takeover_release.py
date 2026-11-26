@@ -28,7 +28,7 @@ def main():
     environment=selected.get('runtime_environment', {'DRIFTGUARD_C_RISK_READOUT':'1'})
     allowed={'DRIFTGUARD_A_GAIN_CALIBRATION','DRIFTGUARD_B_FAILURE_SAFETY','DRIFTGUARD_C_RISK_READOUT',
              'DRIFTGUARD_C_EARLY_BOUNDED','DRIFTGUARD_C_HEAD_AWARE','DRIFTGUARD_C_JOINT_REFRESH',
-             'DRIFTGUARD_C_READOUT_END_ONLY','DRIFTGUARD_C_CONFIRMED_SHADOW'}
+             'DRIFTGUARD_C_READOUT_END_ONLY','DRIFTGUARD_C_CONFIRMED_SHADOW','DRIFTGUARD_C_GENERALIZATION_READOUT'}
     if any(key not in allowed or value not in ('0','1') for key,value in environment.items()):
         raise ValueError('Unexpected runtime policy environment')
     env_lines=''.join(f'ENV {key}={value}\n' for key,value in sorted(environment.items()))
