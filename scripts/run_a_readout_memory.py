@@ -1,7 +1,7 @@
 """Readout-memory hypothesis: paired train-only synthetic streaming and untouched public check."""
 from pathlib import Path
 from datetime import UTC,datetime
-import copy,hashlib,json,os,subprocess,sys,time
+import argparse,copy,hashlib,json,os,subprocess,sys,time
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'scripts'),str(ROOT/'.research-deps')]
 for k in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS'):os.environ[k]='1'
@@ -17,6 +17,7 @@ from zhixun.a_readout_memory import merge_training,replay_candidate
 from zhixun.metrics import classification_metrics
 def metric(m,x,y):return classification_metrics(m.predict(x),y,m.meta['classes'])
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=('clean','synthetic'),default='synthetic');parser.add_argument('--stress-seed',type=int,default=1800);args=parser.parse_args()
     official=load_model(ROOT/'data/A/checkpoint.npz');tr,va=[load_dataset(ROOT/f'data/A/{s}.jsonl',official,'A') for s in ('train','validation')];verify_split(tr,va)
     source=np.array([r['meta']['source_index'] for r in rows('A','train')]);fit=[];tune=[];confirm=[];stage=[[] for _ in range(5)]
     for label in range(6):
@@ -25,7 +26,7 @@ def main():
         for i,block in enumerate(np.array_split(ix[:a],5)):stage[i].extend(block)
     def pick(indices):return subset(tr,np.isin(np.arange(len(tr.y)),indices))
     tune,confirm=pick(tune),pick(confirm)
-    gains=[np.exp(np.random.default_rng(1800+i).normal(0,.12,128)) for i in range(5)]
+    gains=[np.ones(128) if args.mode=='clean' else np.exp(np.random.default_rng(args.stress_seed+i).normal(0,.12,128)) for i in range(5)]
     chunks=[]
     for i,ix in enumerate(stage):
         d=pick(ix);chunks.append(Dataset(d.ids,d.x*gains[i],d.y,d.groups))
@@ -35,9 +36,10 @@ def main():
     config={'task':'A','seed':42,'code_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
       'source_sha256':digest(Path(__file__)),'model_source_sha256':digest(ROOT/'src/zhixun/a_readout_memory.py'),'data':verify_inputs('A',ROOT),
       'comparison':'same native current-projection Adam; current-only original shape readout versus bounded historical train-row shape readout',
-      'scope':'train-only 60/20/20 per-class source-order split, synthetic per-stage sensor gain; reserved confirmation then unchanged public no-op test',
+      'scope':('real authorized rows without augmentation' if args.mode=='clean' else 'synthetic sensor gain views')+'; train-only class/source-order 60/20/20 and full-projection public no-op test',
+      'mode':args.mode,'stress_seed':args.stress_seed,'reserved_raw_IDs_reused_from_prior_study':True,
       'adoption_conditions':'confirm mean/worst F1 and accuracy nonregression; both arms same-panel selection; full current train projection exact public parity; hypothesis only pending real platform projection check',
-      'stream_definition':'five disjoint source-order fit chunks, deterministic lognormal gain sigma0.12, repeat chunks in rounds6-10',
+      'stream_definition':'five disjoint fit chunks; '+('no feature augmentation' if args.mode=='clean' else 'lognormal sensor gain sigma0.12')+'; repeat chunks in rounds6-10',
       'limitation':'single actual training batch; synthetic domains are not platform stages or proof of hidden recovery',
       'fit_ids_sha256':hashlib.sha256(json.dumps(sorted(tr.ids[i] for i in fit)).encode()).hexdigest(),
       'tune_ids':tune.ids,'reserved_confirm_ids':confirm.ids,'memory_cap':2048,'new_annotations':0,'public_fit_rows':0,'hidden_fit_rows':0}
@@ -58,7 +60,7 @@ def main():
                 history.append(row);rec.log(index,{**scalar_points(after,'candidate'),'decision/adopted':int(eligible),'memory/readout_rows':mem['readout_rows'],'fit_cpu':cpu})
                 print('STREAM',arm,index,after['macro_f1'],'adopt',eligible,flush=True)
             final={}
-            for i,g in enumerate([*gains,np.ones(128),np.exp(np.random.default_rng(991).normal(0,.12,128))]):
+            for i,g in enumerate([np.ones(128)] if args.mode=='clean' else [*gains,np.ones(128),np.exp(np.random.default_rng(args.stress_seed+991).normal(0,.12,128))]):
                 m,c=metric(parent,confirm.x*g,confirm.y);final[str(i)]={'overall':m,'classes':c};rec.log(20+i,scalar_points(m,f'reserved_domain_{i}'))
             parent.save(folder/'checkpoint.npz')
             return {'rounds':history,'reserved_confirmation':final,'mean_F1':float(np.mean([v['overall']['macro_f1'] for v in final.values()])),
