@@ -341,8 +341,12 @@ def train(rnd):
         "and reason. select is candidate or parent. Choose candidate only when eligible is true and "
         "host_vote is not reject. Otherwise choose parent. Use only supplied measurements; never claim hidden scores."
     )
-    messages = [{"role": "system", "content": system},
-                {"role": "user", "content": json.dumps(payload, ensure_ascii=False, allow_nan=False)}]
+    if os.environ.get('DRIFTGUARD_COMPACT_POLICY_CONTEXT') == '1':
+        from zhixun.policy_context import compact_messages
+        messages = compact_messages(payload)
+    else:
+        messages = [{"role": "system", "content": system},
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False, allow_nan=False)}]
     answer = rnd.model(messages, max_tokens=min(160, rnd.max_output_tokens), temperature=0, enable_thinking=False)
     selection, reason = parse_choice(answer.text)
     adopt = receipt is not None and eligible and vote != "reject" and selection == "candidate"
