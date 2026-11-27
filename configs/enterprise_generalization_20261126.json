@@ -1,13 +1,13 @@
 {
-  "status": "Linux_ten_round_confirmed_pending_final_panel_cloud_and_sampler_benchmark",
+  "status": "locally_verified_release_20261127_not_platform_evaluated",
   "base_model": "Qwen/Qwen3.8-27B",
-  "sampler_checkpoint_path": "trio://run_089g3ad4ims6/sampler_weights/tri-c-20261125T142607-ed1089-sampler",
-  "train_checkpoint_path": "trio://run_089g3ad4ims6/weights/tri-c-20261125T142607-ed1089-train",
-  "fallback_sampler_checkpoint_path": "trio://run_7lbexi5es3lc/sampler_weights/tri-c-20261124T013721-204140-sampler",
-  "sampler_training_record": "artifacts/tri-c-20261125T142607-ed1089/run.json",
-  "sampler_abc_comparison": "artifacts/tri-c-abc-compare-20261125T142938/run.json",
-  "sampler_training_swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/0eu2m12h",
-  "sampler_comparison_swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/7g7a387f",
+  "sampler_checkpoint_path": "trio://run_scjbk24nn6z0/sampler_weights/tri-c-20261126T150227-e3ac9f-sampler",
+  "train_checkpoint_path": "trio://run_scjbk24nn6z0/weights/tri-c-20261126T150227-e3ac9f-train",
+  "fallback_sampler_checkpoint_path": "trio://run_089g3ad4ims6/sampler_weights/tri-c-20261125T142607-ed1089-sampler",
+  "sampler_training_record": "artifacts/tri-c-20261126T150227-e3ac9f/run.json",
+  "sampler_abc_comparison": "artifacts/tri-c-abc-compare-20261126T150813/run.json",
+  "sampler_training_swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/x5iowxdy",
+  "sampler_comparison_swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/uzaq9otv",
   "runtime_environment": {
     "DRIFTGUARD_A_GAIN_CALIBRATION": "1",
     "DRIFTGUARD_B_FAILURE_SAFETY": "1",
@@ -31,17 +31,14 @@
     "A": "gain04_blend085_toluene_penalty1",
     "B": "train_only_failure_safety_threshold075_strength075",
     "C": "condition_normalized_residual_readout_share05_positive_ceiling250_with_confirmed_native_search_and_hashed_proposal_cache",
-    "sampler": "fixed_phase1_trained_sampler"
+    "sampler": "compact_trained_passed_heldout_and_ABC_then_real_closed_loop"
   },
   "limitations": [
-    "Sampler heldout NLL rose from 0.004174 to 0.027491 although decision accuracy and schema remained perfect.",
-    "C overall positive-error P95 rose slightly; the registered risk gate protects near-failure P95 and NASA.",
     "No new hidden trial or formal platform evaluation has been performed.",
-    "No official score formula or new hidden/formal results are available; local phase metrics are explicitly proxies.",
-    "A aggressive Tol penalty2 public F1 .945087 was rejected by preregistered training holdout gates.",
-    "A density/grouped-feature candidates and B stronger tree/healthy-prior/neighbor candidates failed heldout or public gates and remain rejected.",
-    "New 12-step PyTRiO SFT greatly lowered heldout NLL but did not improve actions and added one heldout output token; retain previous sampler unless preregistered joint comparison supports adoption.",
-    "No new platform objective score, hidden or formal metrics; C improves fixed-panel metrics and local trajectory proxies only."
+    "The final C NASA may rise from an early low-risk point while remaining below the independently measured original-strategy control; this tradeoff is explicitly reported.",
+    "A/B new candidates failed complete holdout or public gates; their confirmed phase2 models are retained.",
+    "New Sampler preserves decision accuracy; measured benefit is fewer reply tokens, not changed industrial adoption quality.",
+    "A has only five public Toluene positives; B worst unseen-bearing error remains unresolved."
   ],
   "selection_conditions": "A/B retain confirmed phase2; C must pass main RMSE/MAE, NASA vs same-panel original-strategy control and origin, near/long risks vs both control and deployed parent, worst/mean physical conditions vs parent, separate engine confirmation and final public gates vs phase2; explicit final NASA tradeoff vs earlier point; improve mean/worst trajectory proxies",
   "recovery_evidence": {
@@ -61,21 +58,47 @@
     "B_four_way": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/b05dhgit",
     "C_four_way": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/ihdroqsd"
   },
-  "new_sampler_training_record": "artifacts/tri-c-20261126T135727-a8fe3f/run.json",
+  "new_sampler_training_record": "artifacts/tri-c-20261126T150227-e3ac9f/run.json",
   "challenger_sampler_checkpoint_path": "trio://run_isuzt06cqwdl/sampler_weights/tri-c-20261126T135727-a8fe3f-sampler",
   "challenger_train_checkpoint_path": "trio://run_isuzt06cqwdl/weights/tri-c-20261126T135727-a8fe3f-train",
   "challenger_training_swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/6e07b47l",
   "new_sampler_holdout": {
     "optimizer_steps": 12,
-    "NLL_before": 0.02781855377331704,
-    "NLL_after": 7.09163985063326e-05,
-    "decision_accuracy_before": 1.0,
-    "decision_accuracy_after": 1.0,
-    "schema_before": 1.0,
-    "schema_after": 1.0,
-    "output_tokens_before": 453,
-    "output_tokens_after": 454,
-    "adoption": "previous_under_preregistered_rule"
+    "NLL_before": 2.1327173312505088,
+    "NLL_after": 0.016406798362731935,
+    "previous": {
+      "rows": 16,
+      "valid": 16,
+      "agreed": 16,
+      "accuracy": 1.0,
+      "schema_compliance": 1.0,
+      "input_tokens": 8249,
+      "output_tokens": 453,
+      "effective_industrial_adoptions": 2,
+      "mean_selected_replay_rmse": 58.74005581323317,
+      "mean_rmse_regret_vs_gate": 0.0,
+      "candidate_rows": 2,
+      "parent_rows": 14,
+      "balanced_agreement": 1.0,
+      "incorrect_candidate_acceptances": 0
+    },
+    "trained": {
+      "rows": 16,
+      "valid": 16,
+      "agreed": 16,
+      "accuracy": 1.0,
+      "schema_compliance": 1.0,
+      "input_tokens": 8249,
+      "output_tokens": 246,
+      "effective_industrial_adoptions": 2,
+      "mean_selected_replay_rmse": 58.74005581323317,
+      "mean_rmse_regret_vs_gate": 0.0,
+      "candidate_rows": 2,
+      "parent_rows": 14,
+      "balanced_agreement": 1.0,
+      "incorrect_candidate_acceptances": 0
+    },
+    "adoption": "trained"
   },
   "control_risk_tradeoff": {
     "preregistered_before_new_replay": true,
@@ -91,5 +114,14 @@
       "mean_condition_RMSE"
     ],
     "acceptance": "four-way final gates against phase2 plus mean/worst trajectory improvement; disclose NASA transition"
+  },
+  "initial_nonadopted_sft_record": "artifacts/tri-c-20261126T135727-a8fe3f/run.json",
+  "recovery_record": "artifacts/c-study-sdk-20261126T145714-fcb2/C-fixture/result.json",
+  "injected_timeout_record": "artifacts/c-study-sdk-20261126T145316-ef2d/C-fixture/result.json",
+  "release_repository": "https://github.com/ignore979/driftguard-enterprise-generalization-20261127",
+  "verified_real_ABC_runs": {
+    "A": "artifacts/a-study-sdk-20261126T151120-65ca/A-sampler",
+    "B": "artifacts/b-study-sdk-20261126T151114-3178/B-sampler",
+    "C": "artifacts/c-study-sdk-20261126T151128-6cd0/C-sampler"
   }
 }
