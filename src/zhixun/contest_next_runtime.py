@@ -91,7 +91,8 @@ def candidate_for(task, parent, training, index, deadline, *, readout_training=N
 def decision(task, origin, before, after, before_detail, after_detail):
     if task == "A":
         eligible, rule = gas_promotion(before, after, before_detail, after_detail)
-        if os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1':
+        if (os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1'
+                and os.environ.get('DRIFTGUARD_A_CLASS_RISK_VETO','1') == '1'):
             if before_detail.get('_trained_readout_present',True) and after_detail['Toluene']['precision'] < before_detail['Toluene']['precision']:
                 return False, ['toluene_precision_regressed']
             labels=[k for k,v in before_detail.items() if isinstance(v,dict) and v.get('support',0)>0]
@@ -336,6 +337,15 @@ def train(rnd):
     vote = comparable_host_vote(task, receipt, before, after)
     if readout_memory_info is not None:
         method['readout_memory'] = readout_memory_info
+    if task == 'A':
+        # Single-class precision remains visible but is not an unconditional
+        # veto over the registered primary metric and accuracy constraint.
+        method['class_policy'] = ('legacy_hard_class_veto' if os.environ.get('DRIFTGUARD_A_CLASS_RISK_VETO','1') == '1'
+                                  else 'macro_F1_primary_accuracy_nondecreasing_no_detected_class_collapse')
+        method['class_diagnostics'] = {
+            label: {'parent': before_details[label], 'candidate': detail[label]}
+            for label in parent.meta['classes']
+        }
     main = "macro_f1" if task == "A" else "rmse"
     payload = {
         "dataset": task, "round": iteration, "parent": before, "candidate": after,
