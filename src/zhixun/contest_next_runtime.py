@@ -64,9 +64,11 @@ def measurements(task, model, panel):
 
 def candidate_for(task, parent, training, index, deadline):
     if task == "A":
-        model, losses, info = train_a(parent, training, index, deadline)
-        if os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1' or GAS_CALIBRATION in parent.meta:
-            settings = parent.meta.get(GAS_CALIBRATION, {'noise': .04, 'share': .85, 'toluene_penalty': 1.})
+        calibrated = os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1' or GAS_CALIBRATION in parent.meta
+        settings = parent.meta.get(GAS_CALIBRATION, {'noise': .04, 'share': .85, 'toluene_penalty': 1.})
+        defer = calibrated and settings['noise'] > 0 and bool(np.all(np.bincount(training.y, minlength=6) >= 3))
+        model, losses, info = train_a(parent, training, index, deadline, defer_readout=defer)
+        if calibrated:
             model, calibration = fit_gas_calibration(model, training.x, training.y, **{k: settings[k] for k in ('noise','share','toluene_penalty')})
             info['stage_calibration'] = calibration
         return model, losses, info
