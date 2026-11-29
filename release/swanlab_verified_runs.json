@@ -1,0 +1,332 @@
+[
+  {
+    "path": "artifacts\\a-study-affine-augmentation-20261129T015225\\A-affine-augmentation-nested-CV",
+    "name": "A-affine-augmentation-nested-CV",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/3g91xm8g",
+    "verified": true,
+    "checked_scalar_points": 67,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 0.984375,
+      "wall_seconds": 0.9950688000535592,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "e64f7ee1f315b4148f5dde451ed7f3e2020bb52205d3ed8807ff586515e17394"
+  },
+  {
+    "path": "artifacts\\a-study-anchor-logistic-20261129T014917\\A-anchor-logistic-nested-CV",
+    "name": "A-anchor-logistic-nested-CV",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/5nlama3g",
+    "verified": true,
+    "checked_scalar_points": 67,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 2.703125,
+      "wall_seconds": 2.841856600018218,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "504166e18c7d5e5ff6b32f6ebec9afb2a0f6452d09079421202e0f26d4b6d99a"
+  },
+  {
+    "path": "artifacts\\a-study-anchor-logistic-20261129T014917\\A-anchor-logistic-p0.002-s0.0-g1",
+    "name": "A-anchor-logistic-p0.002-s0.0-g1",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/9rtmpzby",
+    "verified": true,
+    "checked_scalar_points": 120,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 0.265625,
+      "wall_seconds": 0.2619866000022739,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "e924b571d06ebb9103c5238e677af06e1c1e83de9047c5f1f99025c51ab1370d"
+  },
+  {
+    "path": "artifacts\\a-study-anchor-logistic-20261129T014917\\A-anchor-logistic-p0.02-s0.0-g1",
+    "name": "A-anchor-logistic-p0.02-s0.0-g1",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/1qlkmul1",
+    "verified": true,
+    "checked_scalar_points": 120,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 0.15625,
+      "wall_seconds": 0.1629131999798119,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "b4cf4adea05419abb5387cf26120dc3e9c5323915e6434068cd46e4cf7290d3f"
+  },
+  {
+    "path": "artifacts\\a-study-position-ablation-20261129T020155\\A-position-ablation-nested-CV",
+    "name": "A-position-ablation-nested-CV",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/46ofpw3z",
+    "verified": true,
+    "checked_scalar_points": 67,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 1.125,
+      "wall_seconds": 1.1382617000490427,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "119c5168d6327adca2dab968a38ee1b71280832e4cd87f5c9b4ab454b065caba"
+  },
+  {
+    "path": "artifacts\\abc-study-phase7-runtime-audit-20261129T022219\\C-runtime-quality-and-cold-resource",
+    "name": "C-runtime-quality-and-cold-resource",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/uhv1tdrk",
+    "verified": true,
+    "checked_scalar_points": 916,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 4.453125,
+      "wall_seconds": 13.205574600026011,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "07e29881bde6766bc7cba08655015f2836c8fdb622e7c11e97a89b993fac6553"
+  },
+  {
+    "path": "artifacts\\b-study-crossfit-readout-20261129T015118\\B-nested-teacher-nine-bearing-CV",
+    "name": "B-nested-teacher-nine-bearing-CV",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/0advnuf5",
+    "verified": true,
+    "checked_scalar_points": 968,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 13.625,
+      "wall_seconds": 13.775282899965532,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "da5b5d801f19aeb0275e5f6f894d7bb7fe1a9944dd82574a873c58baaf71a32d"
+  },
+  {
+    "path": "artifacts\\b-study-deployed-readout-20261129T015722\\B-deployed-output-nine-bearing-CV",
+    "name": "B-deployed-output-nine-bearing-CV",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/yyog413s",
+    "verified": true,
+    "checked_scalar_points": 1295,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 11.984375,
+      "wall_seconds": 12.077803799998946,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "2a86b6460817f97efec8482ba463d65d341dc80c61f8aec9ccdd3e02a53814f4"
+  },
+  {
+    "path": "artifacts\\c-study-health-nested-20261129T015612\\C-health-nested-inner-selection",
+    "name": "C-health-nested-inner-selection",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zkb8hb11",
+    "verified": true,
+    "checked_scalar_points": 2163,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 54.359375,
+      "wall_seconds": 54.51278079999611,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "019bef8c01b70d32250c458e84ae25d1deaf3a7bd4dc0b7cee48e7f51da4bd45"
+  },
+  {
+    "path": "artifacts\\c-study-health-nested-20261129T015612\\C-health-nested-outer-confirmation",
+    "name": "C-health-nested-outer-confirmation",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/6dk98lty",
+    "verified": true,
+    "checked_scalar_points": 542,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 18.015625,
+      "wall_seconds": 18.122368999989703,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "05784e1afa54d4a0713576072abab49777553dea23d829c0af5224d78dc393d3"
+  },
+  {
+    "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-mask0-public",
+    "name": "C-binary-health-mask0-public",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/9vj9btwb",
+    "verified": true,
+    "checked_scalar_points": 364,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 10.53125,
+      "wall_seconds": 10.597725500003435,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "2cf3eb7e9732f32865c3a31d4e107da1c6f90c1afec41f1a83a5a66101299000"
+  },
+  {
+    "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-mask1-public",
+    "name": "C-binary-health-mask1-public",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/le18i6ag",
+    "verified": true,
+    "checked_scalar_points": 364,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 10.5625,
+      "wall_seconds": 10.599531800020486,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "9aba40a6adc9400e2508812c2695a4e2bc1359ed45d9a23a36ac32f1709e1a09"
+  },
+  {
+    "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-route-outer",
+    "name": "C-binary-health-route-outer",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/c4vtpdgj",
+    "verified": true,
+    "checked_scalar_points": 542,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 11.78125,
+      "wall_seconds": 11.875285099959001,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "d1bc0e50c1ad4c102029679e21122501a8ed149d82bf21ddd47c29e43b94bf61"
+  },
+  {
+    "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-route-selection",
+    "name": "C-binary-health-route-selection",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/w3u6ile0",
+    "verified": true,
+    "checked_scalar_points": 353,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 15.203125,
+      "wall_seconds": 15.277110100025311,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "8b961199ff1add9dbdd22a16690ca5b79f5d3fac023920c8293aa1c64c01b0ea"
+  },
+  {
+    "path": "artifacts\\c-study-image-20261129T021852-8822\\A",
+    "name": "A",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/l0quyohr",
+    "verified": true,
+    "checked_scalar_points": 9,
+    "status": "passed",
+    "resources": {},
+    "result_sha256": "e8ef4363948ed1acb32e29e64e03dd3f517206260f8497637d51371564b886bd"
+  },
+  {
+    "path": "artifacts\\c-study-image-20261129T021852-8822\\B",
+    "name": "B",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/vshmj9lj",
+    "verified": true,
+    "checked_scalar_points": 10,
+    "status": "passed",
+    "resources": {},
+    "result_sha256": "3c81107341353a5376c25e4ba2fe7d5ba2d420b346cba66718a10ad975786d5c"
+  },
+  {
+    "path": "artifacts\\c-study-image-20261129T021852-8822\\C",
+    "name": "C",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/d6d8xijp",
+    "verified": true,
+    "checked_scalar_points": 11,
+    "status": "passed",
+    "resources": {},
+    "result_sha256": "afbe60a5d45898d56c37b9d13c956ed9b80a2ce0844e1b99903a8f58b1c30e92"
+  },
+  {
+    "path": "artifacts\\c-study-image-20261129T023541-8202\\A",
+    "name": "A",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/nntywu9x",
+    "verified": true,
+    "checked_scalar_points": 9,
+    "status": "passed",
+    "resources": {},
+    "result_sha256": "5141b48176cc79d9690bdcb76fa992c3ca28606cdb7941de169a798ab25b1f0a"
+  },
+  {
+    "path": "artifacts\\c-study-image-20261129T023541-8202\\B",
+    "name": "B",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/86066aio",
+    "verified": true,
+    "checked_scalar_points": 10,
+    "status": "passed",
+    "resources": {},
+    "result_sha256": "1a046a3269f1d3fd230b344dec775db2080949d363fa18ba0905d7bd9c8e2b83"
+  },
+  {
+    "path": "artifacts\\c-study-image-20261129T023541-8202\\C",
+    "name": "C",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/eyx7niym",
+    "verified": true,
+    "checked_scalar_points": 11,
+    "status": "passed",
+    "resources": {},
+    "result_sha256": "31ece52402c0251eb22163d5a8c7d079b3ce47c4cce2f043782907422320fcb0"
+  },
+  {
+    "path": "artifacts\\c-study-robust-nested-20261129T014902\\C-nested-inner-training-selection",
+    "name": "C-nested-inner-training-selection",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/fzd9ygg2",
+    "verified": true,
+    "checked_scalar_points": 2523,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 61.78125,
+      "wall_seconds": 62.46188850002363,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "4c413cee890df24643f834dc0301a442ac6a020a410ed830bb3ee36a64dcbfd2"
+  },
+  {
+    "path": "artifacts\\c-study-robust-nested-20261129T014902\\C-nested-outer-confirmation",
+    "name": "C-nested-outer-confirmation",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/nmg8brml",
+    "verified": true,
+    "checked_scalar_points": 542,
+    "status": "completed",
+    "resources": {
+      "cpu_seconds": 19.71875,
+      "wall_seconds": 19.878296399954706,
+      "industrial_tokens": 0,
+      "new_annotation_rows": 0
+    },
+    "result_sha256": "837a80170dad6dad63334d722ee39f789fdd8cfa9144f2e22aef306f731a8327"
+  },
+  {
+    "path": "artifacts\\c-study-sdk-20261129T021204-ecbc\\C-docker-fixture",
+    "name": "C-docker-fixture",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/kh33c6qe",
+    "verified": true,
+    "checked_scalar_points": 120,
+    "status": "completed",
+    "resources": {},
+    "result_sha256": "b2faecb56f5dbbb2d39d5624548689850734e19b66a378f10aacc0d1a10a79ca"
+  },
+  {
+    "path": "artifacts\\c-study-sdk-20261129T021248-2487\\C-sampler",
+    "name": "C-sampler",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/gw2l5zyu",
+    "verified": true,
+    "checked_scalar_points": 150,
+    "status": "completed",
+    "resources": {},
+    "result_sha256": "e068074a96b44b510e3f8e4cb3f701bfbfd76a1f5bcc767aa2f2aec1506567bb"
+  },
+  {
+    "path": "artifacts\\c-study-sdk-20261129T022949-492a\\C-docker-sampler",
+    "name": "C-docker-sampler",
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y",
+    "verified": true,
+    "checked_scalar_points": 150,
+    "status": "completed",
+    "resources": {},
+    "result_sha256": "18b9a6efd62802af12f9b81a242c8752fe812e85e667fd8efd157474f7b80685"
+  }
+]

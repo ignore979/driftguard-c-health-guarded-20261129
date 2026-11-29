@@ -1,0 +1,1439 @@
+{
+  "status": "verified_Linux_trial_candidate_not_platform_evaluated",
+  "date": "2026-11-29",
+  "A": {
+    "before": {
+      "overall": {
+        "accuracy": 0.9662379421221865,
+        "macro_f1": 0.892678537814306,
+        "balanced_accuracy": 0.9675563141093569,
+        "g_mean": 0.9660292787373918,
+        "cohen_kappa": 0.9529167500229793
+      },
+      "classes": {
+        "Ethanol": {
+          "support": 164,
+          "precision": 0.9395973154362416,
+          "recall": 0.8536585365853658,
+          "f1": 0.8945686900958466
+        },
+        "Ethylene": {
+          "support": 334,
+          "precision": 0.9846625766871165,
+          "recall": 0.9610778443113772,
+          "f1": 0.9727272727272728
+        },
+        "Ammonia": {
+          "support": 100,
+          "precision": 0.9259259259259259,
+          "recall": 1.0,
+          "f1": 0.9615384615384616
+        },
+        "Acetaldehyde": {
+          "support": 109,
+          "precision": 0.8934426229508197,
+          "recall": 1.0,
+          "f1": 0.9437229437229437
+        },
+        "Acetone": {
+          "support": 532,
+          "precision": 1.0,
+          "recall": 0.9906015037593985,
+          "f1": 0.9952785646836638
+        },
+        "Toluene": {
+          "support": 5,
+          "precision": 0.4166666666666667,
+          "recall": 1.0,
+          "f1": 0.5882352941176471
+        },
+        "confusion_matrix": [
+          [
+            140,
+            5,
+            6,
+            8,
+            0,
+            5
+          ],
+          [
+            9,
+            321,
+            2,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            109,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            527,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            5
+          ]
+        ],
+        "metric_conventions": {
+          "macro_f1": "all_declared_classes_absent_class_zero",
+          "g_mean_and_balanced_accuracy": "only_classes_with_positive_true_support",
+          "kappa_expected_agreement_one": "zero_no_chance_corrected_information",
+          "present_classes": [
+            "Ethanol",
+            "Ethylene",
+            "Ammonia",
+            "Acetaldehyde",
+            "Acetone",
+            "Toluene"
+          ]
+        }
+      },
+      "batches": {
+        "2": {
+          "accuracy": 0.9662379421221865,
+          "macro_f1": 0.892678537814306,
+          "balanced_accuracy": 0.9675563141093569,
+          "g_mean": 0.9660292787373918,
+          "cohen_kappa": 0.9529167500229793
+        }
+      },
+      "stages": {
+        "source-order-0": {
+          "accuracy": 0.9453376205787781,
+          "macro_f1": 0.4752233562913175,
+          "balanced_accuracy": 0.9172932330827068,
+          "g_mean": 0.9153408479547385,
+          "cohen_kappa": 0.8986057572445006
+        },
+        "source-order-1": {
+          "accuracy": 0.932475884244373,
+          "macro_f1": 0.6631573876341883,
+          "balanced_accuracy": 0.8523809523809524,
+          "g_mean": 0.7909313908842954,
+          "cohen_kappa": 0.8819371633103149
+        },
+        "source-order-2": {
+          "accuracy": 0.9935691318327974,
+          "macro_f1": 0.330850180447766,
+          "balanced_accuracy": 0.9953271028037383,
+          "g_mean": 0.9953161335010483,
+          "cohen_kappa": 0.9851017964071855
+        },
+        "source-order-3": {
+          "accuracy": 0.9935691318327974,
+          "macro_f1": 0.16612903225806452,
+          "balanced_accuracy": 0.9935691318327974,
+          "g_mean": 0.9935691318327974,
+          "cohen_kappa": 0.0
+        }
+      },
+      "stage_summary": {
+        "count": 4,
+        "worst_main": 0.16612903225806452,
+        "equal_weight_mean_main": 0.40883998915783404
+      }
+    },
+    "after": "unchanged"
+  },
+  "B": {
+    "before": {
+      "overall": {
+        "rows": 1679,
+        "rmse": 537.32777888452,
+        "mae": 428.6318198882937,
+        "bias": -273.5806539718973,
+        "overestimate_p95": 596.1385313547878,
+        "overestimate_fraction": 0.2995830851697439
+      },
+      "near_failure": {
+        "rows": 242,
+        "rmse": 201.91365812820106,
+        "mae": 134.65311219888451,
+        "bias": 107.91478672572039,
+        "overestimate_p95": 562.3695849779715,
+        "overestimate_fraction": 0.5537190082644629
+      },
+      "device": {
+        "overall": {
+          "rows": 1679,
+          "rmse": 537.32777888452,
+          "mae": 428.6318198882937,
+          "bias": -273.5806539718973,
+          "overestimate_fraction": 0.2995830851697439,
+          "overestimate_p95": 596.1385313547878
+        },
+        "bearings": {
+          "Bearing1_4": {
+            "rows": 122,
+            "rmse": 233.6037623175094,
+            "mae": 170.8091416372941,
+            "bias": 154.13646903208988,
+            "overestimate_fraction": 0.6967213114754098,
+            "overestimate_p95": 501.9183866656424
+          },
+          "Bearing2_4": {
+            "rows": 42,
+            "rmse": 236.48621787756335,
+            "mae": 164.39651546124696,
+            "bias": 157.42853446315266,
+            "overestimate_fraction": 0.6190476190476191,
+            "overestimate_p95": 574.5461658638692
+          },
+          "Bearing3_4": {
+            "rows": 1515,
+            "rmse": 560.3842912173072,
+            "mae": 456.71911330912405,
+            "bias": -319.9726506192627,
+            "overestimate_fraction": 0.25874587458745874,
+            "overestimate_p95": 600.9057776210915
+          }
+        },
+        "rul_ranges_minutes": {
+          "0-100": {
+            "rows": 242,
+            "rmse": 201.91365812820106,
+            "mae": 134.65311219888451,
+            "bias": 107.91478672572039,
+            "overestimate_fraction": 0.5537190082644629,
+            "overestimate_p95": 562.3695849779715
+          },
+          "100-500": {
+            "rows": 422,
+            "rmse": 314.19244843132,
+            "mae": 248.75436047609224,
+            "bias": 194.5402554014642,
+            "overestimate_fraction": 0.7559241706161137,
+            "overestimate_p95": 622.8642775908324
+          },
+          "500-1000": {
+            "rows": 500,
+            "rmse": 364.7976149211067,
+            "mae": 317.24752560860037,
+            "bias": -288.12922934150754,
+            "overestimate_fraction": 0.1,
+            "overestimate_p95": 411.86802755689814
+          },
+          "1000-inf": {
+            "rows": 515,
+            "rmse": 843.8233486871067,
+            "mae": 822.308096145833,
+            "bias": -822.308096145833,
+            "overestimate_fraction": 0.0,
+            "overestimate_p95": null
+          }
+        },
+        "bearing_mean_rmse": 343.49142380412667,
+        "bearing_worst_rmse": 560.3842912173072
+      },
+      "stages": {
+        "Bearing1_4": {
+          "rows": 122,
+          "rmse": 233.6037623175094,
+          "mae": 170.80914163729412,
+          "bias": 154.13646903208988,
+          "overestimate_p95": 501.9183866656424,
+          "overestimate_fraction": 0.6967213114754098
+        },
+        "Bearing2_4": {
+          "rows": 42,
+          "rmse": 236.48621787756335,
+          "mae": 164.39651546124696,
+          "bias": 157.42853446315266,
+          "overestimate_p95": 574.5461658638692,
+          "overestimate_fraction": 0.6190476190476191
+        },
+        "Bearing3_4": {
+          "rows": 1515,
+          "rmse": 560.3842912173072,
+          "mae": 456.71911330912405,
+          "bias": -319.9726506192627,
+          "overestimate_p95": 600.9057776210915,
+          "overestimate_fraction": 0.25874587458745874
+        }
+      },
+      "stage_summary": {
+        "count": 3,
+        "worst_main": 560.3842912173072,
+        "equal_weight_mean_main": 343.49142380412667
+      }
+    },
+    "after": "unchanged"
+  },
+  "C": {
+    "official_start": {
+      "overall": {
+        "rows": 23049,
+        "rmse": 52.86857256611151,
+        "mae": 38.899829826663556,
+        "signed_bias": 1.0782659681633802,
+        "overestimate_fraction": 0.5718686277061912,
+        "overestimate_p95": 81.64252522988417,
+        "nasa_reference_sum": 5823439325.3424635,
+        "nasa_reference_mean": 252654.74967861787
+      },
+      "near": {
+        "rows": 5300,
+        "rmse": 31.200680338961764,
+        "mae": 23.047641608339024,
+        "signed_bias": 17.703729163760123,
+        "overestimate_fraction": 0.6705660377358491,
+        "overestimate_p95": 72.0230702835043,
+        "nasa_reference_sum": 1562148.9481343417,
+        "nasa_reference_mean": 294.7450845536494
+      },
+      "lifetime": {
+        "0-50": {
+          "rows": 5300,
+          "rmse": 31.200680338961764,
+          "mae": 23.047641608339024,
+          "signed_bias": 17.703729163760123,
+          "overestimate_fraction": 0.6705660377358491,
+          "overestimate_p95": 72.0230702835043,
+          "nasa_reference_sum": 1562148.9481343417,
+          "nasa_reference_mean": 294.7450845536494
+        },
+        "50-100": {
+          "rows": 5300,
+          "rmse": 47.583119638153384,
+          "mae": 39.48540852130106,
+          "signed_bias": 35.13987841228072,
+          "overestimate_fraction": 0.8788679245283019,
+          "overestimate_p95": 88.86927169930792,
+          "nasa_reference_sum": 134824511.52923068,
+          "nasa_reference_mean": 25438.587080986923
+        },
+        "100-200": {
+          "rows": 9105,
+          "rmse": 39.41506412804665,
+          "mae": 31.247621435530544,
+          "signed_bias": 1.8031575660348282,
+          "overestimate_fraction": 0.5212520593080725,
+          "overestimate_p95": 79.2593044986647,
+          "nasa_reference_sum": 80619394.69666384,
+          "nasa_reference_mean": 8854.409082555063
+        },
+        "200-10000": {
+          "rows": 3344,
+          "rmse": 99.51950811683118,
+          "mae": 83.93164438312502,
+          "signed_bias": -81.23083657044435,
+          "overestimate_fraction": 0.06668660287081339,
+          "overestimate_p95": 54.13572203429918,
+          "nasa_reference_sum": 5606433270.168434,
+          "nasa_reference_mean": 1676564.9731364935
+        }
+      },
+      "conditions": {
+        "0": {
+          "rows": 9243,
+          "rmse": 51.0329050771619,
+          "mae": 39.75088343149687,
+          "signed_bias": 13.607097309952337,
+          "overestimate_fraction": 0.6641782970896895,
+          "overestimate_p95": 88.49657492993043,
+          "nasa_reference_sum": 523256804.0084579,
+          "nasa_reference_mean": 56611.14400178058
+        },
+        "10": {
+          "rows": 2445,
+          "rmse": 53.73407506475227,
+          "mae": 39.07787720981373,
+          "signed_bias": -0.14419367811009698,
+          "overestimate_fraction": 0.5648261758691207,
+          "overestimate_p95": 81.74218950815907,
+          "nasa_reference_sum": 384754165.7040509,
+          "nasa_reference_mean": 157363.66695462205
+        },
+        "20": {
+          "rows": 2423,
+          "rmse": 52.38605897663766,
+          "mae": 37.03040829894318,
+          "signed_bias": -6.399694876604872,
+          "overestimate_fraction": 0.5134131242261659,
+          "overestimate_p95": 77.35032462325576,
+          "nasa_reference_sum": 605075659.4426398,
+          "nasa_reference_mean": 249721.6918871811
+        },
+        "25": {
+          "rows": 2417,
+          "rmse": 53.21274808640655,
+          "mae": 38.51697222270362,
+          "signed_bias": -4.758462035413664,
+          "overestimate_fraction": 0.5353744311129499,
+          "overestimate_p95": 71.29019982716406,
+          "nasa_reference_sum": 1690468498.6360888,
+          "nasa_reference_mean": 699407.7362995816
+        },
+        "35": {
+          "rows": 2385,
+          "rmse": 53.74090675208999,
+          "mae": 38.18755558798214,
+          "signed_bias": -9.190464752182553,
+          "overestimate_fraction": 0.4859538784067086,
+          "overestimate_p95": 70.13820740573352,
+          "nasa_reference_sum": 733433345.4651709,
+          "nasa_reference_mean": 307519.22241726244
+        },
+        "42": {
+          "rows": 4136,
+          "rmse": 55.870981926744925,
+          "mae": 38.622299586918935,
+          "signed_bias": -12.485003078614291,
+          "overestimate_fraction": 0.4748549323017408,
+          "overestimate_p95": 66.88395507994183,
+          "nasa_reference_sum": 1886450852.086055,
+          "nasa_reference_mean": 456105.1383186787
+        }
+      },
+      "conditions_near": {
+        "0": {
+          "rows": 2095,
+          "rmse": 35.25976505941776,
+          "mae": 26.627792248783273,
+          "signed_bias": 23.067052035722874,
+          "overestimate_fraction": 0.7379474940334129,
+          "overestimate_p95": 76.20749866351176,
+          "nasa_reference_sum": 957189.5028965105,
+          "nasa_reference_mean": 456.892364151079
+        },
+        "10": {
+          "rows": 585,
+          "rmse": 30.34468298407134,
+          "mae": 22.143425637833925,
+          "signed_bias": 16.32136175319962,
+          "overestimate_fraction": 0.6410256410256411,
+          "overestimate_p95": 72.40484271446412,
+          "nasa_reference_sum": 165674.83819210617,
+          "nasa_reference_mean": 283.2048516104379
+        },
+        "20": {
+          "rows": 559,
+          "rmse": 24.960732463916326,
+          "mae": 17.79894563705522,
+          "signed_bias": 11.007940267599162,
+          "overestimate_fraction": 0.5974955277280859,
+          "overestimate_p95": 60.60372514873347,
+          "nasa_reference_sum": 144362.86682540548,
+          "nasa_reference_mean": 258.25199789875757
+        },
+        "25": {
+          "rows": 560,
+          "rmse": 32.4653894114823,
+          "mae": 25.1260713591997,
+          "signed_bias": 18.9690465656624,
+          "overestimate_fraction": 0.6892857142857143,
+          "overestimate_p95": 69.49096111398487,
+          "nasa_reference_sum": 107149.13707291542,
+          "nasa_reference_mean": 191.33774477306324
+        },
+        "35": {
+          "rows": 539,
+          "rmse": 28.06057923744208,
+          "mae": 20.969839901641233,
+          "signed_bias": 12.98315822332712,
+          "overestimate_fraction": 0.5992578849721707,
+          "overestimate_p95": 69.33850539472122,
+          "nasa_reference_sum": 65784.16337576407,
+          "nasa_reference_mean": 122.04854058583315
+        },
+        "42": {
+          "rows": 962,
+          "rmse": 26.05871620655328,
+          "mae": 18.80500778130218,
+          "signed_bias": 12.66347916708448,
+          "overestimate_fraction": 0.6133056133056133,
+          "overestimate_p95": 60.9344563990544,
+          "nasa_reference_sum": 121988.43977164016,
+          "nasa_reference_mean": 126.80710994972989
+        }
+      },
+      "stages": {
+        "FD001": {
+          "rows": 3210,
+          "rmse": 42.83453261937968,
+          "mae": 34.585928881674825,
+          "signed_bias": 12.236425860713702,
+          "overestimate_fraction": 0.6632398753894081,
+          "overestimate_p95": 74.69644679822049,
+          "nasa_reference_sum": 1577040.567295225,
+          "nasa_reference_mean": 491.2898963536527
+        },
+        "FD002": {
+          "rows": 7581,
+          "rmse": 41.15205950601168,
+          "mae": 31.61911471089143,
+          "signed_bias": 2.7742323382672445,
+          "overestimate_fraction": 0.564965044189421,
+          "overestimate_p95": 74.98199753763298,
+          "nasa_reference_sum": 6840502.8986791,
+          "nasa_reference_mean": 902.3219758183749
+        },
+        "FD003": {
+          "rows": 3555,
+          "rmse": 55.355939500721526,
+          "mae": 43.89943560500053,
+          "signed_bias": 21.08032997927601,
+          "overestimate_fraction": 0.7035161744022503,
+          "overestimate_p95": 102.84926611579596,
+          "nasa_reference_sum": 199500506.50694424,
+          "nasa_reference_mean": 56118.285937255765
+        },
+        "FD004": {
+          "rows": 8703,
+          "rmse": 63.23679488033417,
+          "mae": 44.79080130593441,
+          "signed_bias": -12.685051493211931,
+          "overestimate_fraction": 0.4904056072618637,
+          "overestimate_p95": 77.72452222938966,
+          "nasa_reference_sum": 5615521275.369545,
+          "nasa_reference_mean": 645239.719104854
+        }
+      },
+      "stage_summary": {
+        "count": 4,
+        "worst_main": 63.23679488033417,
+        "equal_weight_mean_main": 50.64483162661176
+      }
+    },
+    "current": {
+      "overall": {
+        "rows": 23049,
+        "rmse": 47.774414888010206,
+        "mae": 33.54983230536218,
+        "signed_bias": -1.166114362649377,
+        "overestimate_fraction": 0.5626708317063647,
+        "overestimate_p95": 74.99367572757899,
+        "nasa_reference_sum": 2310159540.559453,
+        "nasa_reference_mean": 100228.1895335786
+      },
+      "near": {
+        "rows": 5300,
+        "rmse": 20.473451543991754,
+        "mae": 12.968652742649533,
+        "signed_bias": 9.041847897465914,
+        "overestimate_fraction": 0.6858490566037736,
+        "overestimate_p95": 56.24948672168235,
+        "nasa_reference_sum": 910455.8944217758,
+        "nasa_reference_mean": 171.78413102297657
+      },
+      "lifetime": {
+        "0-50": {
+          "rows": 5300,
+          "rmse": 20.473451543991754,
+          "mae": 12.968652742649533,
+          "signed_bias": 9.041847897465914,
+          "overestimate_fraction": 0.6858490566037736,
+          "overestimate_p95": 56.24948672168235,
+          "nasa_reference_sum": 910455.8944217758,
+          "nasa_reference_mean": 171.78413102297657
+        },
+        "50-100": {
+          "rows": 5300,
+          "rmse": 41.033200282547966,
+          "mae": 32.508314828736246,
+          "signed_bias": 25.001792400286803,
+          "overestimate_fraction": 0.7730188679245283,
+          "overestimate_p95": 83.0209885221515,
+          "nasa_reference_sum": 22984070.21013635,
+          "nasa_reference_mean": 4336.617020780443
+        },
+        "100-200": {
+          "rows": 9105,
+          "rmse": 39.071078402765444,
+          "mae": 30.690406230696297,
+          "signed_bias": 3.3984728060050373,
+          "overestimate_fraction": 0.5427786930258099,
+          "overestimate_p95": 75.01355442055507,
+          "nasa_reference_sum": 1001723859.0749726,
+          "nasa_reference_mean": 110019.09490115021
+        },
+        "200-10000": {
+          "rows": 3344,
+          "rmse": 90.78734426323464,
+          "mae": 75.60586362065145,
+          "signed_bias": -71.24765503034413,
+          "overestimate_fraction": 0.08821770334928229,
+          "overestimate_p95": 72.68041718190993,
+          "nasa_reference_sum": 1284541155.3799229,
+          "nasa_reference_mean": 384133.12062796735
+        }
+      },
+      "conditions": {
+        "0": {
+          "rows": 9243,
+          "rmse": 44.086936996904164,
+          "mae": 31.23481681888423,
+          "signed_bias": 2.5877965497484974,
+          "overestimate_fraction": 0.585307800497674,
+          "overestimate_p95": 75.54806694497435,
+          "nasa_reference_sum": 1156193051.2874742,
+          "nasa_reference_mean": 125088.50495374599
+        },
+        "10": {
+          "rows": 2445,
+          "rmse": 50.35236016787374,
+          "mae": 34.90135352140919,
+          "signed_bias": -4.412831584822243,
+          "overestimate_fraction": 0.5280163599182004,
+          "overestimate_p95": 78.37753838756716,
+          "nasa_reference_sum": 194768794.41797236,
+          "nasa_reference_mean": 79660.0386167576
+        },
+        "20": {
+          "rows": 2423,
+          "rmse": 48.96544249028076,
+          "mae": 33.82729469055267,
+          "signed_bias": -5.006245465937847,
+          "overestimate_fraction": 0.5286834502682625,
+          "overestimate_p95": 73.16032035139511,
+          "nasa_reference_sum": 184875536.15205374,
+          "nasa_reference_mean": 76300.26254727766
+        },
+        "25": {
+          "rows": 2417,
+          "rmse": 49.122660666630416,
+          "mae": 34.999128477536985,
+          "signed_bias": -2.1582905647608164,
+          "overestimate_fraction": 0.5626810095159288,
+          "overestimate_p95": 72.10322765851461,
+          "nasa_reference_sum": 386584274.7283333,
+          "nasa_reference_mean": 159943.84556406012
+        },
+        "35": {
+          "rows": 2385,
+          "rmse": 49.820077614319146,
+          "mae": 35.22008156626757,
+          "signed_bias": -2.2363209277561054,
+          "overestimate_fraction": 0.5631027253668763,
+          "overestimate_p95": 74.64565641391057,
+          "nasa_reference_sum": 110546080.90897796,
+          "nasa_reference_mean": 46350.558033114445
+        },
+        "42": {
+          "rows": 4136,
+          "rmse": 51.29214289603758,
+          "mae": 35.95177477962677,
+          "signed_bias": -4.18932634367695,
+          "overestimate_fraction": 0.5522243713733076,
+          "overestimate_p95": 74.83630584279621,
+          "nasa_reference_sum": 277191803.06464195,
+          "nasa_reference_mean": 67019.29474483606
+        }
+      },
+      "conditions_near": {
+        "0": {
+          "rows": 2095,
+          "rmse": 18.5708510321295,
+          "mae": 11.905703159073486,
+          "signed_bias": 8.256039908753584,
+          "overestimate_fraction": 0.688782816229117,
+          "overestimate_p95": 51.820193761922354,
+          "nasa_reference_sum": 85201.563903336,
+          "nasa_reference_mean": 40.66900424980239
+        },
+        "10": {
+          "rows": 585,
+          "rmse": 19.67611328481671,
+          "mae": 12.116066300885612,
+          "signed_bias": 6.840340029080853,
+          "overestimate_fraction": 0.6153846153846154,
+          "overestimate_p95": 55.26926497790893,
+          "nasa_reference_sum": 95257.34311025235,
+          "nasa_reference_mean": 162.8330651457305
+        },
+        "20": {
+          "rows": 559,
+          "rmse": 19.669124473491106,
+          "mae": 12.311063211605234,
+          "signed_bias": 7.960379588245193,
+          "overestimate_fraction": 0.6565295169946332,
+          "overestimate_p95": 50.411523556261706,
+          "nasa_reference_sum": 174345.37947874455,
+          "nasa_reference_mean": 311.88797760061635
+        },
+        "25": {
+          "rows": 560,
+          "rmse": 22.425290315106775,
+          "mae": 14.98811560265734,
+          "signed_bias": 10.75717819275395,
+          "overestimate_fraction": 0.7089285714285715,
+          "overestimate_p95": 58.97284014423254,
+          "nasa_reference_sum": 90290.11542984947,
+          "nasa_reference_mean": 161.23234898187405
+        },
+        "35": {
+          "rows": 539,
+          "rmse": 24.532066634242597,
+          "mae": 15.672226115047321,
+          "signed_bias": 12.86647992807463,
+          "overestimate_fraction": 0.7346938775510204,
+          "overestimate_p95": 66.19001815889825,
+          "nasa_reference_sum": 183909.72076317514,
+          "nasa_reference_mean": 341.2054188556125
+        },
+        "42": {
+          "rows": 962,
+          "rmse": 21.6352193547831,
+          "mae": 13.493714847172098,
+          "signed_bias": 9.578884274131802,
+          "overestimate_fraction": 0.6985446985446986,
+          "overestimate_p95": 61.03896317507072,
+          "nasa_reference_sum": 281451.77173641825,
+          "nasa_reference_mean": 292.56940928941606
+        }
+      },
+      "stages": {
+        "FD001": {
+          "rows": 3210,
+          "rmse": 37.55475484142372,
+          "mae": 28.33556537269144,
+          "signed_bias": 0.2169795388773601,
+          "overestimate_fraction": 0.5495327102803739,
+          "overestimate_p95": 63.36816948182704,
+          "nasa_reference_sum": 1153645.4103346812,
+          "nasa_reference_mean": 359.391093562206
+        },
+        "FD002": {
+          "rows": 7581,
+          "rmse": 39.140059618303695,
+          "mae": 29.053444105504912,
+          "signed_bias": 4.327334880327829,
+          "overestimate_fraction": 0.5809259992085477,
+          "overestimate_p95": 78.22345496954942,
+          "nasa_reference_sum": 6632432.49744226,
+          "nasa_reference_mean": 874.8756756947976
+        },
+        "FD003": {
+          "rows": 3555,
+          "rmse": 45.12311605092631,
+          "mae": 31.69389871088228,
+          "signed_bias": 10.07681790637757,
+          "overestimate_fraction": 0.6481012658227848,
+          "overestimate_p95": 105.60733016589256,
+          "nasa_reference_sum": 1005026508.1336427,
+          "nasa_reference_mean": 282707.87851860555
+        },
+        "FD004": {
+          "rows": 8703,
+          "rmse": 57.95122514554735,
+          "mae": 40.147874328270035,
+          "signed_bias": -11.05399145690444,
+          "overestimate_fraction": 0.5167183729748362,
+          "overestimate_p95": 71.4551279439989,
+          "nasa_reference_sum": 1297346954.5180337,
+          "nasa_reference_mean": 149068.93651821598
+        }
+      },
+      "stage_summary": {
+        "count": 4,
+        "worst_main": 57.95122514554735,
+        "equal_weight_mean_main": 44.942288914050266
+      }
+    },
+    "new_Linux": {
+      "overall": {
+        "rows": 23049,
+        "rmse": 47.615048411707875,
+        "mae": 33.457006583547546,
+        "signed_bias": -1.0347664938305883,
+        "overestimate_fraction": 0.563495162479934,
+        "overestimate_p95": 74.90259421353046,
+        "nasa_reference_sum": 2211490656.205891,
+        "nasa_reference_mean": 95947.3580721893
+      },
+      "near": {
+        "rows": 5300,
+        "rmse": 20.443774271102786,
+        "mae": 12.935133609671386,
+        "signed_bias": 8.978741211512688,
+        "overestimate_fraction": 0.6790566037735849,
+        "overestimate_p95": 56.224792092362996,
+        "nasa_reference_sum": 849233.1619410454,
+        "nasa_reference_mean": 160.2326720643482
+      },
+      "lifetime": {
+        "0-50": {
+          "rows": 5300,
+          "rmse": 20.443774271102786,
+          "mae": 12.935133609671386,
+          "signed_bias": 8.978741211512688,
+          "overestimate_fraction": 0.6790566037735849,
+          "overestimate_p95": 56.224792092362996,
+          "nasa_reference_sum": 849233.1619410454,
+          "nasa_reference_mean": 160.2326720643482
+        },
+        "50-100": {
+          "rows": 5300,
+          "rmse": 40.988527533419806,
+          "mae": 32.508465326850505,
+          "signed_bias": 25.04914666818232,
+          "overestimate_fraction": 0.7745283018867924,
+          "overestimate_p95": 82.81440643330902,
+          "nasa_reference_sum": 22900885.454372007,
+          "nasa_reference_mean": 4320.921783843775
+        },
+        "100-200": {
+          "rows": 9105,
+          "rmse": 38.965656878747836,
+          "mae": 30.618605659193054,
+          "signed_bias": 3.5890216959244863,
+          "overestimate_fraction": 0.5473915431081823,
+          "overestimate_p95": 74.51024145138555,
+          "nasa_reference_sum": 1001058725.6904739,
+          "nasa_reference_mean": 109946.04345859132
+        },
+        "200-10000": {
+          "rows": 3344,
+          "rmse": 90.37528645927402,
+          "mae": 75.21443356868079,
+          "signed_bias": -70.8361785945207,
+          "overestimate_fraction": 0.08971291866028708,
+          "overestimate_p95": 72.23729756925962,
+          "nasa_reference_sum": 1186681811.8991046,
+          "nasa_reference_mean": 354868.9628884882
+        }
+      },
+      "conditions": {
+        "0": {
+          "rows": 9243,
+          "rmse": 44.086936996904164,
+          "mae": 31.23481681888423,
+          "signed_bias": 2.5877965497484974,
+          "overestimate_fraction": 0.585307800497674,
+          "overestimate_p95": 75.54806694497435,
+          "nasa_reference_sum": 1156193051.2874742,
+          "nasa_reference_mean": 125088.50495374599
+        },
+        "10": {
+          "rows": 2445,
+          "rmse": 49.574622411968264,
+          "mae": 34.44384920112179,
+          "signed_bias": -3.368114024052857,
+          "overestimate_fraction": 0.5341513292433537,
+          "overestimate_p95": 77.71007356908314,
+          "nasa_reference_sum": 139608006.0706411,
+          "nasa_reference_mean": 57099.388985947284
+        },
+        "20": {
+          "rows": 2423,
+          "rmse": 48.28486250261439,
+          "mae": 33.40594017177312,
+          "signed_bias": -4.810990578474736,
+          "overestimate_fraction": 0.5303342963268676,
+          "overestimate_p95": 72.78001929778733,
+          "nasa_reference_sum": 141367440.1458232,
+          "nasa_reference_mean": 58343.970344953865
+        },
+        "25": {
+          "rows": 2417,
+          "rmse": 49.122660666630416,
+          "mae": 34.999128477536985,
+          "signed_bias": -2.1582905647608164,
+          "overestimate_fraction": 0.5626810095159288,
+          "overestimate_p95": 72.10322765851461,
+          "nasa_reference_sum": 386584274.7283333,
+          "nasa_reference_mean": 159943.84556406012
+        },
+        "35": {
+          "rows": 2385,
+          "rmse": 49.820077614319146,
+          "mae": 35.22008156626757,
+          "signed_bias": -2.2363209277561054,
+          "overestimate_fraction": 0.5631027253668763,
+          "overestimate_p95": 74.64565641391057,
+          "nasa_reference_sum": 110546080.90897796,
+          "nasa_reference_mean": 46350.558033114445
+        },
+        "42": {
+          "rows": 4136,
+          "rmse": 51.29214289603758,
+          "mae": 35.95177477962677,
+          "signed_bias": -4.18932634367695,
+          "overestimate_fraction": 0.5522243713733076,
+          "overestimate_p95": 74.83630584279621,
+          "nasa_reference_sum": 277191803.06464195,
+          "nasa_reference_mean": 67019.29474483606
+        }
+      },
+      "conditions_near": {
+        "0": {
+          "rows": 2095,
+          "rmse": 18.5708510321295,
+          "mae": 11.905703159073486,
+          "signed_bias": 8.256039908753584,
+          "overestimate_fraction": 0.688782816229117,
+          "overestimate_p95": 51.820193761922354,
+          "nasa_reference_sum": 85201.563903336,
+          "nasa_reference_mean": 40.66900424980239
+        },
+        "10": {
+          "rows": 585,
+          "rmse": 19.608007818002633,
+          "mae": 11.954305287464214,
+          "signed_bias": 6.904907530667532,
+          "overestimate_fraction": 0.5948717948717949,
+          "overestimate_p95": 55.86486744745,
+          "nasa_reference_sum": 82828.49927154038,
+          "nasa_reference_mean": 141.58717824194937
+        },
+        "20": {
+          "rows": 559,
+          "rmse": 19.446367508279426,
+          "mae": 12.162545837843771,
+          "signed_bias": 7.29448079758274,
+          "overestimate_fraction": 0.6135957066189625,
+          "overestimate_p95": 51.5948614229823,
+          "nasa_reference_sum": 125551.49083672607,
+          "nasa_reference_mean": 224.6001624986155
+        },
+        "25": {
+          "rows": 560,
+          "rmse": 22.425290315106775,
+          "mae": 14.98811560265734,
+          "signed_bias": 10.75717819275395,
+          "overestimate_fraction": 0.7089285714285715,
+          "overestimate_p95": 58.97284014423254,
+          "nasa_reference_sum": 90290.11542984947,
+          "nasa_reference_mean": 161.23234898187405
+        },
+        "35": {
+          "rows": 539,
+          "rmse": 24.532066634242597,
+          "mae": 15.672226115047321,
+          "signed_bias": 12.86647992807463,
+          "overestimate_fraction": 0.7346938775510204,
+          "overestimate_p95": 66.19001815889825,
+          "nasa_reference_sum": 183909.72076317514,
+          "nasa_reference_mean": 341.2054188556125
+        },
+        "42": {
+          "rows": 962,
+          "rmse": 21.6352193547831,
+          "mae": 13.493714847172098,
+          "signed_bias": 9.578884274131802,
+          "overestimate_fraction": 0.6985446985446986,
+          "overestimate_p95": 61.03896317507072,
+          "nasa_reference_sum": 281451.77173641825,
+          "nasa_reference_mean": 292.56940928941606
+        }
+      },
+      "stages": {
+        "FD001": {
+          "rows": 3210,
+          "rmse": 37.55475484142372,
+          "mae": 28.33556537269144,
+          "signed_bias": 0.2169795388773601,
+          "overestimate_fraction": 0.5495327102803739,
+          "overestimate_p95": 63.36816948182704,
+          "nasa_reference_sum": 1153645.4103346812,
+          "nasa_reference_mean": 359.391093562206
+        },
+        "FD002": {
+          "rows": 7581,
+          "rmse": 39.059975886865985,
+          "mae": 29.010306805290483,
+          "signed_bias": 4.524117786993207,
+          "overestimate_fraction": 0.5821131776810448,
+          "overestimate_p95": 78.37861047542027,
+          "nasa_reference_sum": 6524743.617829746,
+          "nasa_reference_mean": 860.6705735166529
+        },
+        "FD003": {
+          "rows": 3555,
+          "rmse": 45.12311605092631,
+          "mae": 31.69389871088228,
+          "signed_bias": 10.07681790637757,
+          "overestimate_fraction": 0.6481012658227848,
+          "overestimate_p95": 105.60733016589256,
+          "nasa_reference_sum": 1005026508.1336427,
+          "nasa_reference_mean": 282707.87851860555
+        },
+        "FD004": {
+          "rows": 8703,
+          "rmse": 57.6501435372162,
+          "mae": 39.939610949069774,
+          "signed_bias": -10.877543586862613,
+          "overestimate_fraction": 0.5178674020452717,
+          "overestimate_p95": 71.21928489800065,
+          "nasa_reference_sum": 1198785759.0440845,
+          "nasa_reference_mean": 137743.9686365718
+        }
+      },
+      "stage_summary": {
+        "count": 4,
+        "worst_main": 57.6501435372162,
+        "equal_weight_mean_main": 44.846997579108056
+      }
+    },
+    "all_offline_and_Linux_quality_gates_passed": true,
+    "full_experiment": "artifacts\\c-study-sdk-20261129T022949-492a\\C-docker-sampler"
+  },
+  "guarded_image": {
+    "status": "verified_independent_trial_only",
+    "tag": "driftguard-c-health-route:20261129-guarded",
+    "image_id": "sha256:09f2fe635a92272dd7ee4b67acfeab9f79cf8d706e9fe07356ab127485815e4c",
+    "base_tag": "driftguard-c-health-route:20261129",
+    "base_id": "sha256:e50db7ed7e753db5e40acc1169ec7419afd27368b7e9da5947d164377dad6761",
+    "architecture": "amd64",
+    "os": "linux",
+    "user": "65534:65534",
+    "effective_environment": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "BASELINE_CPU_THREADS": "1",
+      "DRIFTGUARD_A_GAIN_CALIBRATION": "1",
+      "DRIFTGUARD_B_FAILURE_SAFETY": "1",
+      "DRIFTGUARD_C_CONFIRMED_SHADOW": "0",
+      "DRIFTGUARD_C_CONTROL_RISK_ENVELOPE": "1",
+      "DRIFTGUARD_C_EARLY_BOUNDED": "0",
+      "DRIFTGUARD_C_GENERALIZATION_READOUT": "1",
+      "DRIFTGUARD_C_HEAD_AWARE": "0",
+      "DRIFTGUARD_C_JOINT_REFRESH": "0",
+      "DRIFTGUARD_C_READOUT_END_ONLY": "0",
+      "DRIFTGUARD_C_RISK_READOUT": "1",
+      "DRIFTGUARD_A_CLASS_RISK_VETO": "0",
+      "DRIFTGUARD_A_READOUT_MEMORY": "0",
+      "DRIFTGUARD_COMPACT_POLICY_CONTEXT": "1",
+      "DRIFTGUARD_A_GROUPED_GAIN": "0",
+      "DRIFTGUARD_C_HEALTH_ROUTE": "1"
+    },
+    "source_files": 107,
+    "build_wall_seconds": 18.431409899960272,
+    "adoption_scope": "independent_trial_only_not_platform_evaluated",
+    "industrial_changes": "C final round health-random head on conditions10/20 subject to strict same-native complete-base public gate; other heads and A/B unchanged; no local training data/checkpoints embedded",
+    "mode": "docker_image_save",
+    "native_linux_runtime_verified": true,
+    "native_verification_scope": "10 actual Linux SDK rounds with persistent PyTRiO Sampler, all calls completed and acknowledged; final same-round ancestry gate passed",
+    "sampler_run": "trio://run_z91ft6qqutj6/sampler_weights/tri-c-20261127T140954-ceb4d8-sampler",
+    "rehearsal": "C:\\Users\\35062\\Desktop\\driftguard企业赛\\开发工程\\artifacts\\c-study-sdk-20261129T022949-492a\\C-docker-sampler",
+    "rehearsal_cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y",
+    "checkpoint_byte_equal_to_verified_first_Linux_trial": true,
+    "native_metrics": {
+      "rows": 23049,
+      "rmse": 47.615048411707875,
+      "mae": 33.457006583547546,
+      "nasa_log_mean": 11.471565388962064,
+      "overestimate_p95": 74.90259421353046,
+      "near_end_rmse": 12.262065378536871,
+      "near_end_bias": 5.212829823647148
+    },
+    "archive_validation": {
+      "archive": "C:\\Users\\35062\\Desktop\\driftguard企业赛\\新实验镜像_C健康工况路由_20261129_守门版\\DriftGuard_C_health_route_guarded_linux-amd64.tar",
+      "sha256": "4032b7782907b00a4a62f2f3c3de222a1cf2395314f3179a8ea7d07d7e2f1372",
+      "bytes": 136153088
+    },
+    "all_public_prediction_parity_rows": 25972,
+    "parity_study": "artifacts\\c-study-image-20261129T023541-8202",
+    "publication_recovered_after_initial_sync_failure": true,
+    "swanlab_all_phase7_runs_verified": 25
+  },
+  "real_Linux_sampler": {
+    "run_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y",
+    "rounds": 10,
+    "selected_rounds": [
+      1,
+      10
+    ],
+    "tokens": {
+      "input_tokens": 3524,
+      "output_tokens": 110
+    },
+    "CPU_seconds_inside_rounds": 133.422794538,
+    "wall_seconds_summed_rounds": 200.1124364999123,
+    "checkpoint_sha256": "18518e42923db3ba2e597c0e851627a3941ed91a953022df14292e30f8a6fbae",
+    "new_sampler_SFT": false
+  },
+  "cold_CPU_percent_increase": {
+    "0": 2.2885047157787497,
+    "20": 4.6940117603370135
+  },
+  "cold_scope": "same Linux parent-image prediction sources and same final NPZ; direct lightweight loader, fresh process per sample, six alternating repeats for regime0/20; not platform total CPU",
+  "SwanLab": {
+    "runs": 25,
+    "all_verified": true,
+    "scalar_points": 11493,
+    "records": [
+      {
+        "path": "artifacts\\a-study-affine-augmentation-20261129T015225\\A-affine-augmentation-nested-CV",
+        "name": "A-affine-augmentation-nested-CV",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/3g91xm8g",
+        "verified": true,
+        "checked_scalar_points": 67,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 0.984375,
+          "wall_seconds": 0.9950688000535592,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "e64f7ee1f315b4148f5dde451ed7f3e2020bb52205d3ed8807ff586515e17394"
+      },
+      {
+        "path": "artifacts\\a-study-anchor-logistic-20261129T014917\\A-anchor-logistic-nested-CV",
+        "name": "A-anchor-logistic-nested-CV",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/5nlama3g",
+        "verified": true,
+        "checked_scalar_points": 67,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 2.703125,
+          "wall_seconds": 2.841856600018218,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "504166e18c7d5e5ff6b32f6ebec9afb2a0f6452d09079421202e0f26d4b6d99a"
+      },
+      {
+        "path": "artifacts\\a-study-anchor-logistic-20261129T014917\\A-anchor-logistic-p0.002-s0.0-g1",
+        "name": "A-anchor-logistic-p0.002-s0.0-g1",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/9rtmpzby",
+        "verified": true,
+        "checked_scalar_points": 120,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 0.265625,
+          "wall_seconds": 0.2619866000022739,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "e924b571d06ebb9103c5238e677af06e1c1e83de9047c5f1f99025c51ab1370d"
+      },
+      {
+        "path": "artifacts\\a-study-anchor-logistic-20261129T014917\\A-anchor-logistic-p0.02-s0.0-g1",
+        "name": "A-anchor-logistic-p0.02-s0.0-g1",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/1qlkmul1",
+        "verified": true,
+        "checked_scalar_points": 120,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 0.15625,
+          "wall_seconds": 0.1629131999798119,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "b4cf4adea05419abb5387cf26120dc3e9c5323915e6434068cd46e4cf7290d3f"
+      },
+      {
+        "path": "artifacts\\a-study-position-ablation-20261129T020155\\A-position-ablation-nested-CV",
+        "name": "A-position-ablation-nested-CV",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/46ofpw3z",
+        "verified": true,
+        "checked_scalar_points": 67,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 1.125,
+          "wall_seconds": 1.1382617000490427,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "119c5168d6327adca2dab968a38ee1b71280832e4cd87f5c9b4ab454b065caba"
+      },
+      {
+        "path": "artifacts\\abc-study-phase7-runtime-audit-20261129T022219\\C-runtime-quality-and-cold-resource",
+        "name": "C-runtime-quality-and-cold-resource",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/uhv1tdrk",
+        "verified": true,
+        "checked_scalar_points": 916,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 4.453125,
+          "wall_seconds": 13.205574600026011,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "07e29881bde6766bc7cba08655015f2836c8fdb622e7c11e97a89b993fac6553"
+      },
+      {
+        "path": "artifacts\\b-study-crossfit-readout-20261129T015118\\B-nested-teacher-nine-bearing-CV",
+        "name": "B-nested-teacher-nine-bearing-CV",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/0advnuf5",
+        "verified": true,
+        "checked_scalar_points": 968,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 13.625,
+          "wall_seconds": 13.775282899965532,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "da5b5d801f19aeb0275e5f6f894d7bb7fe1a9944dd82574a873c58baaf71a32d"
+      },
+      {
+        "path": "artifacts\\b-study-deployed-readout-20261129T015722\\B-deployed-output-nine-bearing-CV",
+        "name": "B-deployed-output-nine-bearing-CV",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/yyog413s",
+        "verified": true,
+        "checked_scalar_points": 1295,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 11.984375,
+          "wall_seconds": 12.077803799998946,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "2a86b6460817f97efec8482ba463d65d341dc80c61f8aec9ccdd3e02a53814f4"
+      },
+      {
+        "path": "artifacts\\c-study-health-nested-20261129T015612\\C-health-nested-inner-selection",
+        "name": "C-health-nested-inner-selection",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zkb8hb11",
+        "verified": true,
+        "checked_scalar_points": 2163,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 54.359375,
+          "wall_seconds": 54.51278079999611,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "019bef8c01b70d32250c458e84ae25d1deaf3a7bd4dc0b7cee48e7f51da4bd45"
+      },
+      {
+        "path": "artifacts\\c-study-health-nested-20261129T015612\\C-health-nested-outer-confirmation",
+        "name": "C-health-nested-outer-confirmation",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/6dk98lty",
+        "verified": true,
+        "checked_scalar_points": 542,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 18.015625,
+          "wall_seconds": 18.122368999989703,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "05784e1afa54d4a0713576072abab49777553dea23d829c0af5224d78dc393d3"
+      },
+      {
+        "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-mask0-public",
+        "name": "C-binary-health-mask0-public",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/9vj9btwb",
+        "verified": true,
+        "checked_scalar_points": 364,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 10.53125,
+          "wall_seconds": 10.597725500003435,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "2cf3eb7e9732f32865c3a31d4e107da1c6f90c1afec41f1a83a5a66101299000"
+      },
+      {
+        "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-mask1-public",
+        "name": "C-binary-health-mask1-public",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/le18i6ag",
+        "verified": true,
+        "checked_scalar_points": 364,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 10.5625,
+          "wall_seconds": 10.599531800020486,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "9aba40a6adc9400e2508812c2695a4e2bc1359ed45d9a23a36ac32f1709e1a09"
+      },
+      {
+        "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-route-outer",
+        "name": "C-binary-health-route-outer",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/c4vtpdgj",
+        "verified": true,
+        "checked_scalar_points": 542,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 11.78125,
+          "wall_seconds": 11.875285099959001,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "d1bc0e50c1ad4c102029679e21122501a8ed149d82bf21ddd47c29e43b94bf61"
+      },
+      {
+        "path": "artifacts\\c-study-health-route-20261129T020030\\C-binary-health-route-selection",
+        "name": "C-binary-health-route-selection",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/w3u6ile0",
+        "verified": true,
+        "checked_scalar_points": 353,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 15.203125,
+          "wall_seconds": 15.277110100025311,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "8b961199ff1add9dbdd22a16690ca5b79f5d3fac023920c8293aa1c64c01b0ea"
+      },
+      {
+        "path": "artifacts\\c-study-image-20261129T021852-8822\\A",
+        "name": "A",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/l0quyohr",
+        "verified": true,
+        "checked_scalar_points": 9,
+        "status": "passed",
+        "resources": {},
+        "result_sha256": "e8ef4363948ed1acb32e29e64e03dd3f517206260f8497637d51371564b886bd"
+      },
+      {
+        "path": "artifacts\\c-study-image-20261129T021852-8822\\B",
+        "name": "B",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/vshmj9lj",
+        "verified": true,
+        "checked_scalar_points": 10,
+        "status": "passed",
+        "resources": {},
+        "result_sha256": "3c81107341353a5376c25e4ba2fe7d5ba2d420b346cba66718a10ad975786d5c"
+      },
+      {
+        "path": "artifacts\\c-study-image-20261129T021852-8822\\C",
+        "name": "C",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/d6d8xijp",
+        "verified": true,
+        "checked_scalar_points": 11,
+        "status": "passed",
+        "resources": {},
+        "result_sha256": "afbe60a5d45898d56c37b9d13c956ed9b80a2ce0844e1b99903a8f58b1c30e92"
+      },
+      {
+        "path": "artifacts\\c-study-image-20261129T023541-8202\\A",
+        "name": "A",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/nntywu9x",
+        "verified": true,
+        "checked_scalar_points": 9,
+        "status": "passed",
+        "resources": {},
+        "result_sha256": "5141b48176cc79d9690bdcb76fa992c3ca28606cdb7941de169a798ab25b1f0a"
+      },
+      {
+        "path": "artifacts\\c-study-image-20261129T023541-8202\\B",
+        "name": "B",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/86066aio",
+        "verified": true,
+        "checked_scalar_points": 10,
+        "status": "passed",
+        "resources": {},
+        "result_sha256": "1a046a3269f1d3fd230b344dec775db2080949d363fa18ba0905d7bd9c8e2b83"
+      },
+      {
+        "path": "artifacts\\c-study-image-20261129T023541-8202\\C",
+        "name": "C",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/eyx7niym",
+        "verified": true,
+        "checked_scalar_points": 11,
+        "status": "passed",
+        "resources": {},
+        "result_sha256": "31ece52402c0251eb22163d5a8c7d079b3ce47c4cce2f043782907422320fcb0"
+      },
+      {
+        "path": "artifacts\\c-study-robust-nested-20261129T014902\\C-nested-inner-training-selection",
+        "name": "C-nested-inner-training-selection",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/fzd9ygg2",
+        "verified": true,
+        "checked_scalar_points": 2523,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 61.78125,
+          "wall_seconds": 62.46188850002363,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "4c413cee890df24643f834dc0301a442ac6a020a410ed830bb3ee36a64dcbfd2"
+      },
+      {
+        "path": "artifacts\\c-study-robust-nested-20261129T014902\\C-nested-outer-confirmation",
+        "name": "C-nested-outer-confirmation",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/nmg8brml",
+        "verified": true,
+        "checked_scalar_points": 542,
+        "status": "completed",
+        "resources": {
+          "cpu_seconds": 19.71875,
+          "wall_seconds": 19.878296399954706,
+          "industrial_tokens": 0,
+          "new_annotation_rows": 0
+        },
+        "result_sha256": "837a80170dad6dad63334d722ee39f789fdd8cfa9144f2e22aef306f731a8327"
+      },
+      {
+        "path": "artifacts\\c-study-sdk-20261129T021204-ecbc\\C-docker-fixture",
+        "name": "C-docker-fixture",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/kh33c6qe",
+        "verified": true,
+        "checked_scalar_points": 120,
+        "status": "completed",
+        "resources": {},
+        "result_sha256": "b2faecb56f5dbbb2d39d5624548689850734e19b66a378f10aacc0d1a10a79ca"
+      },
+      {
+        "path": "artifacts\\c-study-sdk-20261129T021248-2487\\C-sampler",
+        "name": "C-sampler",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/gw2l5zyu",
+        "verified": true,
+        "checked_scalar_points": 150,
+        "status": "completed",
+        "resources": {},
+        "result_sha256": "e068074a96b44b510e3f8e4cb3f701bfbfd76a1f5bcc767aa2f2aec1506567bb"
+      },
+      {
+        "path": "artifacts\\c-study-sdk-20261129T022949-492a\\C-docker-sampler",
+        "name": "C-docker-sampler",
+        "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y",
+        "verified": true,
+        "checked_scalar_points": 150,
+        "status": "completed",
+        "resources": {},
+        "result_sha256": "18b9a6efd62802af12f9b81a242c8752fe812e85e667fd8efd157474f7b80685"
+      }
+    ]
+  },
+  "regression_tests": 228,
+  "prediction_parity": {
+    "rows": 25972,
+    "study": "artifacts\\c-study-image-20261129T023541-8202"
+  },
+  "Windows_counterexample": {
+    "source": "artifacts/c-study-sdk-20261129T021248-2487/C-sampler",
+    "same_native_gate": {
+      "pass": false,
+      "checks": {
+        "rmse": true,
+        "mae": true,
+        "near/rmse": true,
+        "near/overestimate_p95": false,
+        "nasa": true,
+        "worst_stage_not_worse": true,
+        "no_stage_rmse_regression_over_half_percent": true,
+        "long_life_rmse_not_worse": true,
+        "worst_condition_not_worse": true
+      },
+      "minimum_stage_relative_gain": 0.0,
+      "mean_stage_relative_gain": 0.0018613624239757487
+    },
+    "used_for_submission": false,
+    "new_guard_test": "measured real checkpoint now falls back to complete base"
+  },
+  "scope": "fixed authorized public and repeated training-side held-device panels; no new hidden/formal evaluation"
+}

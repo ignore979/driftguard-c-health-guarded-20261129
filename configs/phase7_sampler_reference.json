@@ -1,0 +1,13 @@
+{
+  "reference_kind": "existing_completed_PyTRiO_training_run",
+  "new_training_in_phase7": false,
+  "source_run_name": "tri-c-20261127T140954-ceb4d8",
+  "source_run_sha256": "6a72079fded4df1a3c4bbc40b68d2c0de63c300b8e5431b3bf7f1c5dc880d7c0",
+  "status": "completed",
+  "base_model": "Qwen/Qwen3.8-27B",
+  "sampler_checkpoint_path": "trio://run_z91ft6qqutj6/sampler_weights/tri-c-20261127T140954-ceb4d8-sampler",
+  "train_checkpoint_path": "trio://run_z91ft6qqutj6/weights/tri-c-20261127T140954-ceb4d8-train",
+  "tracking": {
+    "cloud_url": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/8p8bstr2"
+  }
+}
