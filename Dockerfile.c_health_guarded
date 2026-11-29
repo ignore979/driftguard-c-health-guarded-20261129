@@ -1,0 +1,3 @@
+FROM driftguard-predict-efficiency:20261128
+COPY src/zhixun/ /app/src/zhixun/
+ENV DRIFTGUARD_C_HEALTH_ROUTE=1

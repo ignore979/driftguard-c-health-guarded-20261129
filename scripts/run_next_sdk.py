@@ -217,7 +217,7 @@ def run(args):
         tokenizer = AutoTokenizer.from_pretrained(str(args.tokenizer), local_files_only=True)
         client = pytrio.ServiceClient().create_sampling_client(base_model=config["base_model"],
                                                                   model_path=config["sampler_checkpoint_path"])
-    mode = "docker-fixture" if args.image_tag else ("sampler" if client is not None else "fixture")
+    mode = ("docker-sampler" if client is not None else "docker-fixture") if args.image_tag else ("sampler" if client is not None else "fixture")
     name = f"{task.lower()}-study-sdk-{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid4().hex[:4]}"
     study = ROOT / "artifacts" / name
     stage = study / f"{task}-{mode}"
@@ -238,7 +238,7 @@ def run(args):
                     "validation_kind": "authorized public only", "sdk_entry_sha": digest(ROOT/"src/zhixun/contest_next_runtime.py")}
     registration.update(seed=42, code_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                         runtime_sources={name: digest(ROOT/'src/zhixun'/name) for name in
-                                         ('c_health_projection.py','c_health_route.py','c_robust_single_head.py','contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py',
+                                         ('c_health_guard.py','c_health_projection.py','c_health_route.py','c_robust_single_head.py','contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py',
                                           'phase2_models.py','stage_calibration.py','c_model.py','c_round_model.py','c_shadow.py','generalization_readout.py','c_generalization_runtime.py','gas_gain_scheme.py','prediction_runtime.py')},
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
@@ -358,8 +358,6 @@ def main():
     parser.add_argument("--sampling-timeout", type=int, choices=range(15, 241), metavar="SECONDS", default=75)
     parser.add_argument('--fixture-timeout-round', type=int, choices=range(1, 11), help='Inject a timeout in a local fixture for recovery verification')
     args = parser.parse_args()
-    if args.image_tag and args.sampler_run:
-        parser.error("Docker fixture runs use the local stand-in host")
     if args.fixture_timeout_round and args.sampler_run:
         parser.error('Timeout injection is restricted to fixtures')
     try:

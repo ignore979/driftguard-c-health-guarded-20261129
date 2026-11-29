@@ -83,6 +83,21 @@ class Phase7LocalCheckpointTests(unittest.TestCase):
                 a,report=runtime.complete_candidate(copy.deepcopy(raw),data,10,time.monotonic()+30,state=state,raw_sha='fixed');self.assertEqual(report['health_route']['result'],'deadline_retained_completed_base');self.assertEqual(health.call_args.args[3].tolist(),['FD001/1','FD001/1','FD002/2'])
                 b,report=runtime.complete_candidate(copy.deepcopy(raw),data,10,time.monotonic()+30,state=state,raw_sha='fixed');self.assertTrue(report['cache_hit']);self.assertEqual(fitter.call_count,1)
             with patch.dict('os.environ',{'DRIFTGUARD_C_HEALTH_ROUTE':'0'}):runtime.complete_candidate(copy.deepcopy(raw),data,10,time.monotonic()+30,state=state,raw_sha='fixed');self.assertEqual(fitter.call_count,2)
+    def test_same_round_guard_keeps_verified_Linux_health_model(self):
+        from zhixun.c_health_guard import choose_health_or_complete_base
+        from zhixun.contest_next_runtime import measurements
+        from zhixun.data import load_dataset
+        panel=load_dataset(ROOT/'data/C/validation.jsonl',self.route,'C')
+        with patch.dict('os.environ',{'DRIFTGUARD_C_GENERALIZATION_READOUT':'1'}):chosen,report=choose_health_or_complete_base(self.route,panel,measurements)
+        self.assertIs(chosen,self.route);self.assertEqual(report['result'],'new_health_selected');self.assertTrue(all(report['checks'].values()))
+    def test_same_round_guard_rejects_measured_Windows_near_P95_regression(self):
+        from zhixun.c_health_guard import choose_health_or_complete_base
+        from zhixun.contest_next_runtime import load_model,measurements
+        from zhixun.generalization_readout import GeneralizationReadoutModel
+        from zhixun.data import load_dataset
+        m=load_model(ROOT/'artifacts/c-study-sdk-20261129T021248-2487/C-sampler/checkpoint.npz');panel=load_dataset(ROOT/'data/C/validation.jsonl',m,'C')
+        with patch.dict('os.environ',{'DRIFTGUARD_C_GENERALIZATION_READOUT':'1'}):chosen,report=choose_health_or_complete_base(m,panel,measurements)
+        self.assertEqual(report['result'],'complete_base_retained');self.assertFalse(report['checks']['near_overestimate_p95']);self.assertNotIn('dg_c_binary_health_route_v1',chosen.meta);np.testing.assert_array_equal(chosen.predict(panel.x),GeneralizationReadoutModel.predict(m,panel.x))
     def test_opaque_ids_keep_the_validated_base(self):
         from zhixun import c_generalization_runtime as runtime
         from zhixun.contest_next_runtime import load_model

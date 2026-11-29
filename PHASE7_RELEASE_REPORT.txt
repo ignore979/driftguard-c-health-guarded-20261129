@@ -1,0 +1,75 @@
+DriftGuard 第七轮：C健康工况路由守门版（2026-11-29）
+
+本轮取得C的稳健小幅改进，尚未达到大幅提升目标；A/B没有通过门槛的新方案，保持原模型。守门版独立保存，供平台试运行；没有启动新平台评测或替换正式提交。
+下面均为固定赛事授权公开验证，A1244/B1679/C23049条，与平台隐藏和正式成绩分别标明。原始训练/验证划分与摘要保留；公开验证仅评价，不拟合参数。
+A Accuracy/Macro-F1：0.9662379421 / 0.8926785378，保持。
+B RMSE/MAE：537.3277788845 / 428.6318198883分钟，保持。
+C 官方起点 RMSE/MAE/NASA：52.8685725661 / 38.8998298267 / 5823439325.3425。
+C 当前确认版本 → 新Linux守门版：
+  RMSE：47.7744148880 → 47.6150484117 循环
+  MAE：33.5498323054 → 33.4570065835 循环
+  NASA：2310159540.559453 → 2211490656.205891，下降4.2711%
+  真实RUL<50的RMSE：20.47345154 → 20.44377427
+  同切片高估P95：56.24948672 → 56.22479209
+  高估P95按该切片中正高估误差取95分位；样本支持、高估比例、全部工况与寿命段见JSON。最差来源/工况不退化；不把这些代理切片等同于官方最差阶段分数。
+
+工业模型和采用条件
+C：训练侧按发动机分层划分外层20%，每个内层拟合排除外层设备。外层和原训练设备在历史开发中已使用，不能视为全新设备总体的无偏评估。条件白化、寿命健康投影、原生状态保持，训练新单读出后在64个二元工况路由中仅根据训练侧OOF选择，先冻结再确认和公开验证。
+通过方案在工况10、20执行新健康读出，其余执行原完整读出；每条样本只执行一个最终读出。所有拟合仍只使用授权训练数据，设备ID仅用于训练侧权重和划分，不进入预测特征。
+采用要求内层每折、外层确认、固定公开验证RMSE严格改善，MAE/NASA/临失效RMSE与P95/最差工况与来源/长寿命段不退化，每工况误差回退不超过0.5%。两个二元方案均通过，按训练侧排名优先采用[10,20]。
+C新增同轮闸门：健康读出还须优于同一原生状态、同一训练批和公开面板的完整旧读出；失败自动保留完整旧读出，然后仍需宿主与Sampler批准。Windows实际回放曾出现微小P95退化，守门规则已针对该真实检查点通过回退测试；不采用Windows工件。
+训练ID不能解析设备分组、或健康拟合超时，保留已完成的旧候选；候选缓存不保存采用授权，当前公开面板仍重新验收。新健康头不进入后续原生搜索状态。
+A：锚定交叉熵、增益+加性偏移、重复特征位置消融已实际训练。交叉熵方案训练留出较好但公开验证退化，拒绝；其余未过训练筛选，不再探公开集。
+B：九轴承留出、72个内层教师重新训练，确保每个教师排除内层和外层设备；随后实际安全校正输出损失训练复用同一教师，避免重复计算。虽然部分总体误差下降，临失效、最差设备或长寿命门槛未全过，不采用。
+
+实际SDK与PyTRiO
+守门版直接在Linux镜像中完成10轮真实持久化Sampler调用，10/10完成、10/10确认，采用第1、10轮。最终NPZ与前一Linux夹具十轮结果逐字节一致，SHA256=18518e42923db3ba2e597c0e851627a3941ed91a953022df14292e30f8a6fbae
+本轮固定Sampler，不重新微调权重；此前已真实完成的Sampler微调仍有原权重、训练状态与SwanLab记录。本轮收益来自CPU工业模型与风险闸门，不能归为大模型SFT收益。
+采用的Sampler：trio://run_z91ft6qqutj6/sampler_weights/tri-c-20261127T140954-ceb4d8-sampler
+对应微调训练记录：https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/8p8bstr2
+本轮真实Linux闭环：https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y
+真实Linux闭环Token：输入3524，输出110，合计3634；训练侧CPU合计133.422795秒，轮次wall合计200.112436秒。服务端计算秒数SDK未暴露，不冒充全量项目Token/CPU。
+早期夹具在第2轮返回模拟超时保留父工件，父摘要保持、后续完成；该轮候选本已不合格，此测试不等同于真实传输异常恢复证明。训练超时回退、缓存隔离和前缀恢复另外有明确单元测试。
+
+资源与验证
+单条预测只执行一个最终读出，但新检查点同时保留两套头用于条件路由和可追溯。冷预测CPU实测相对同源旧头增加：0工况 2.289%, 20工况 4.694%。当前是质量改善与小幅资源代价，不能宣称资源效率也提升。
+该冷基准来自同一Linux父镜像、同tmpfs、相同预测源码和最终NPZ，每种工况/模型6次交替新进程；不是平台总用时。守门版只增加训练侧闸门，预测源码与该基准保持一致。
+228项最终回归通过。两版镜像分别完成25972条公开样本容器预测一致性验证；守门版的最大差异为浮点容差内，A分类标签完全一致。
+本轮25个SwanLab运行全部读回核验，11493个标量点；包括基线、消融、拒绝方案、真实回放、资源和容器预测审计。最后镜像验证首次同步有失败，原日志已按原ID补传；没有重复训练。
+
+复现命令（在开发工程，用 .venv\Scripts\python.exe -B -X utf8）
+  scripts/run_gas_anchor_logistic.py；scripts/run_gas_affine_augmentation.py；scripts/run_gas_position_ablation.py
+  scripts/run_b_crossfit_readout.py；scripts/run_b_deployed_readout.py
+  scripts/run_c_robust_nested.py；scripts/run_c_health_nested.py；scripts/run_c_health_route.py
+  scripts/run_next_sdk.py C --image-tag driftguard-c-health-route:20261129-guarded --sampler-run configs/phase7_sampler_reference.json --tokenizer <本机分词器目录>
+SDK回放前应让宿主DRIFTGUARD/CPU环境与docker image inspect返回的镜像环境一致，避免宿主配置记录与容器实际配置混淆；完整环境见build_status.json。网络调用可用scripts/run_bound_network.py auto包装。PYTHONUTF8=1、PYTHONIOENCODING=utf-8，数值线程数1。
+源码仓不包含赛事原始数据、参考父检查点、训练样本、API密钥或浏览器状态；完整本地复现须恢复注册文件指定的data和artifacts参考工件。平台镜像从宿主提供的赛事检查点和当前授权训练投影开始运行。
+镜像加载：docker load -i 01_独立试运行镜像/DriftGuard_C_health_route_guarded_linux-amd64.tar。平台上传后选择其返回的新镜像ID；本机sha256镜像ID不是平台32位镜像ID。
+保持原有提交TAR和旧版本源码，不自动切换正式评测。下一步需要独立平台试运行检验隐藏泛化；本轮没有新的隐藏/正式分数。
+
+SwanLab链接
+A-affine-augmentation-nested-CV | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/3g91xm8g
+A-anchor-logistic-nested-CV | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/5nlama3g
+A-anchor-logistic-p0.002-s0.0-g1 | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/9rtmpzby
+A-anchor-logistic-p0.02-s0.0-g1 | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/1qlkmul1
+A-position-ablation-nested-CV | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/46ofpw3z
+C-runtime-quality-and-cold-resource | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/uhv1tdrk
+B-nested-teacher-nine-bearing-CV | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/0advnuf5
+B-deployed-output-nine-bearing-CV | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/yyog413s
+C-health-nested-inner-selection | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zkb8hb11
+C-health-nested-outer-confirmation | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/6dk98lty
+C-binary-health-mask0-public | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/9vj9btwb
+C-binary-health-mask1-public | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/le18i6ag
+C-binary-health-route-outer | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/c4vtpdgj
+C-binary-health-route-selection | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/w3u6ile0
+A | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/l0quyohr
+B | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/vshmj9lj
+C | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/d6d8xijp
+A | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/nntywu9x
+B | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/86066aio
+C | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/eyx7niym
+C-nested-inner-training-selection | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/fzd9ygg2
+C-nested-outer-confirmation | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/nmg8brml
+C-docker-fixture | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/kh33c6qe
+C-sampler | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/gw2l5zyu
+C-docker-sampler | https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y

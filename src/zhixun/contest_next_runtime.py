@@ -288,6 +288,10 @@ def train(rnd):
                 model,complete=complete_candidate(model,training,iteration,deadline,state=state,panel_revision=revision,raw_sha=method['search_checkpoint_sha256'])
                 method['complete_generalization_candidate']=complete
                 method['strategy']='confirmed_native_search_plus_generalization_readout'
+                if 'dg_c_binary_health_route_v1' in model.meta:
+                    from zhixun.c_health_guard import choose_health_or_complete_base
+                    model,health_guard=choose_health_or_complete_base(model,validation,measurements)
+                    method['same_round_health_guard']=health_guard
         else:
             model, losses, method = candidate_for(task, parent, training, iteration, deadline, readout_training=readout_training)
     except TimeoutError:

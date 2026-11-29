@@ -1,0 +1,44 @@
+{
+  "status": "verified_Linux_trial_candidate_not_platform_evaluated",
+  "image_tag": "driftguard-c-health-route:20261129-guarded",
+  "image_id": "sha256:09f2fe635a92272dd7ee4b67acfeab9f79cf8d706e9fe07356ab127485815e4c",
+  "archive_sha256": "4032b7782907b00a4a62f2f3c3de222a1cf2395314f3179a8ea7d07d7e2f1372",
+  "reference_base_image": "driftguard-predict-efficiency:20261128",
+  "new_C_conditions": [
+    10,
+    20
+  ],
+  "same_round_complete_base_guard": true,
+  "sampler_checkpoint_path": "trio://run_z91ft6qqutj6/sampler_weights/tri-c-20261127T140954-ceb4d8-sampler",
+  "sampler_training_record": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/8p8bstr2",
+  "new_sampler_SFT_in_this_round": false,
+  "real_Linux_sampler_record": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/zf6hzi3y",
+  "A_B_changed": false,
+  "C_public_before": {
+    "rows": 23049,
+    "rmse": 47.774414888010206,
+    "mae": 33.54983230536218,
+    "signed_bias": -1.166114362649377,
+    "overestimate_fraction": 0.5626708317063647,
+    "overestimate_p95": 74.99367572757899,
+    "nasa_reference_sum": 2310159540.559453,
+    "nasa_reference_mean": 100228.1895335786
+  },
+  "C_public_after": {
+    "rows": 23049,
+    "rmse": 47.615048411707875,
+    "mae": 33.457006583547546,
+    "signed_bias": -1.0347664938305883,
+    "overestimate_fraction": 0.563495162479934,
+    "overestimate_p95": 74.90259421353046,
+    "nasa_reference_sum": 2211490656.205891,
+    "nasa_reference_mean": 95947.3580721893
+  },
+  "cold_CPU_increase_percent": {
+    "0": 2.2885047157787497,
+    "20": 4.6940117603370135
+  },
+  "tests": 228,
+  "SwanLab_verified_runs": 25,
+  "hidden_or_formal_new_evaluation": false
+}
