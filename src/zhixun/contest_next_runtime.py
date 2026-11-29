@@ -297,7 +297,7 @@ def train(rnd):
                     method['same_round_health_guard']=health_guard
         else:
             model, losses, method = candidate_for(task, parent, training, iteration, deadline, readout_training=readout_training)
-            if task=='A' and iteration==10 and os.environ.get('DRIFTGUARD_A_TOLUENE_QDA')=='1':
+            if task=='A' and os.environ.get('DRIFTGUARD_A_TOLUENE_QDA')=='1' and 'dg_a_current_score_qda_v1' not in parent.meta:
                 from zhixun.a_qda_runtime import guarded_qda_candidate
                 standard_method=method
                 model,method=guarded_qda_candidate(parent,model,training,validation,measurements,deadline)
@@ -386,13 +386,17 @@ def train(rnd):
         "and reason. select is candidate or parent. Choose candidate only when eligible is true and "
         "host_vote is not reject. Otherwise choose parent. Use only supplied measurements; never claim hidden scores."
     )
-    if os.environ.get('DRIFTGUARD_COMPACT_POLICY_CONTEXT') == '1':
+    score_compact = os.environ.get('DRIFTGUARD_SCORE_COMPACT_CONTEXT') == '1'
+    if score_compact:
+        from zhixun.policy_context import score_messages
+        messages = score_messages(payload)
+    elif os.environ.get('DRIFTGUARD_COMPACT_POLICY_CONTEXT') == '1':
         from zhixun.policy_context import compact_messages
         messages = compact_messages(payload)
     else:
         messages = [{"role": "system", "content": system},
                     {"role": "user", "content": json.dumps(payload, ensure_ascii=False, allow_nan=False)}]
-    answer = rnd.model(messages, max_tokens=min(160, rnd.max_output_tokens), temperature=0, enable_thinking=False)
+    answer = rnd.model(messages, max_tokens=min(40 if score_compact else 160, rnd.max_output_tokens), temperature=0, enable_thinking=False)
     selection, reason = parse_choice(answer.text)
     adopt = receipt is not None and eligible and vote != "reject" and selection == "candidate"
     if task == 'C' and adopt and os.environ.get('DRIFTGUARD_C_CONFIRMED_SHADOW') == '1' and C_HEAD_KEY in model.meta:

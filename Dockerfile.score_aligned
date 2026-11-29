@@ -1,0 +1,3 @@
+FROM driftguard-a-qda-c-cache:20261129-trial
+COPY src/zhixun/ /app/src/zhixun/
+ENV DRIFTGUARD_SCORE_COMPACT_CONTEXT=1

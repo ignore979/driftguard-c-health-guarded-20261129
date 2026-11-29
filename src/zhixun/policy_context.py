@@ -26,3 +26,18 @@ def compact_payload(payload):
 def compact_messages(payload):
     return [{'role':'system','content':SYSTEM},
             {'role':'user','content':json.dumps(compact_payload(payload),ensure_ascii=False,allow_nan=False,separators=(',',':'))}]
+
+SCORE_SYSTEM=(
+    'Return only JSON with select and nonempty reason. Select candidate exactly when eligible is true and '
+    'host_vote is not reject; otherwise select parent.'
+)
+
+def score_messages(payload):
+    """Minimum sufficient decision evidence; industrial gates remain host-side."""
+    keys=('dataset','round','eligible','host_vote','violations')
+    if any(key not in payload for key in keys):raise ValueError('Incomplete score-policy payload')
+    user={key:payload[key] for key in keys}
+    if type(user['eligible']) is not bool or user['host_vote'] not in ('accept','reject','unavailable'):
+        raise ValueError('Invalid score-policy gate')
+    return [{'role':'system','content':SCORE_SYSTEM},
+            {'role':'user','content':json.dumps(user,ensure_ascii=False,allow_nan=False,separators=(',',':'))}]

@@ -238,7 +238,7 @@ def run(args):
                     "validation_kind": "authorized public only", "sdk_entry_sha": digest(ROOT/"src/zhixun/contest_next_runtime.py")}
     registration.update(seed=42, code_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                         runtime_sources={name: digest(ROOT/'src/zhixun'/name) for name in
-                                         ('a_qda_runtime.py','gas_current_qda.py','c_cached_health.py','c_health_guard.py','c_health_projection.py','c_health_route.py','c_robust_single_head.py','contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py',
+                                         ('a_qda_runtime.py','gas_current_qda.py','objective_score.py','policy_context.py','c_cached_health.py','c_health_guard.py','c_health_projection.py','c_health_route.py','c_robust_single_head.py','contest_next_runtime.py', 'a_gas_runtime.py', 'b_round_model.py', 'c_risk_calibration.py',
                                           'phase2_models.py','stage_calibration.py','c_model.py','c_round_model.py','c_shadow.py','generalization_readout.py','c_generalization_runtime.py','gas_gain_scheme.py','prediction_runtime.py')},
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
@@ -253,6 +253,7 @@ def run(args):
                                     'A_grouped_gain_experimental': os.environ.get('DRIFTGUARD_A_GROUPED_GAIN','0'),
                                     'A_class_risk_veto': os.environ.get('DRIFTGUARD_A_CLASS_RISK_VETO','1'),
                                     'compact_policy_context':os.environ.get('DRIFTGUARD_COMPACT_POLICY_CONTEXT','0'),
+                                    'score_compact_context':os.environ.get('DRIFTGUARD_SCORE_COMPACT_CONTEXT','0'),
                                     'B_failure_safety': os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY', '0')}
     if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
         registration['generalization_contract']={'parent_search':'separately confirmed native trajectory in SDK-hashed state',

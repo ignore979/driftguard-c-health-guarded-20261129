@@ -1,4 +1,12 @@
-# DriftGuard 企业赛：C 健康工况路由守门版
+# DriftGuard 企业赛：客观评分对齐早期 QDA 版
+
+2026-11-29 第九轮独立源码分支。最新变化是把通过严格门槛的 A 甲苯 QDA 候选从末轮提前到首个完整候选，并压缩 PyTRiO Sampler 决策上下文；B/C 保持已验证模型。完整证据和边界见 [PHASE9_RELEASE_REPORT.txt](PHASE9_RELEASE_REPORT.txt)。
+
+固定公开验证：A Accuracy 0.9670418006、Macro-F1 0.9226976172；B RMSE 537.3277788845、MAE 428.6318198883；C RMSE 47.6150484117、MAE 33.4570065835。以上不是平台隐藏或正式成绩。镜像内真实 PyTRiO 十轮使用 924 Token，较上一 Linux 真实回放 3,080 Token 下降 70.0%。
+
+本分支新增 `objective_score.py`，严格实现公开客观分公式，但不猜测平台未公开的冻结阶段、基线、参考值和漂移事件。增量镜像使用 `Dockerfile.score_aligned`，要求先有本地基底 `driftguard-a-qda-c-cache:20261129-trial`。
+
+---
 
 2026-11-29 独立源码发布。A 气体分类、B 轴承 RUL、C 发动机 RUL 使用 CPU 续训，PyTRiO Sampler 驱动 Harness 决策。基于本地提交 `c8a9ac043b138882d71012a139302329a9648bb4` 的源码快照，新仓库不携带旧仓库 Git 历史。
 
