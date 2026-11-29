@@ -42,8 +42,9 @@ Python 3.11–3.12；Contest Harness SDK 1.0.2。按 `requirements.txt` 安装�
 
 ```powershell
 .venv/Scripts/python.exe -B -X utf8 -m unittest discover -s tests
-.venv/Scripts/python.exe -B -X utf8 scripts/run_c_health_route.py --help
 ```
+
+`scripts/run_c_health_route.py` 会执行实际研究训练，没有 `--help` 解析；完整复现命令与必须恢复的注册参考工件见本轮报告。
 
 最终本地测试 228 项通过；Linux 镜像对 25972 条公开样本完成预测一致性验证。部分测试/实验需要恢复赛事授权数据、原始训练/验证划分和注册的参考工件；仓库不包含数据、工业检查点、完整本地日志或容器 TAR。不能声称空仓克隆后可独立重跑完整实验。
 
