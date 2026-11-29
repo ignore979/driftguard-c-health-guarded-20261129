@@ -23,6 +23,9 @@ def load_prediction_model(path):
     if 'dg_generalization_readout_v3' in m.meta:
         from zhixun.generalization_readout import enable_readout
         m=enable_readout(m)
+    if 'dg_c_binary_health_route_v1' in m.meta:
+        from zhixun.c_health_route import enable_health_route
+        m=enable_health_route(m)
     return m
 
 def predict(sample,model_dir):

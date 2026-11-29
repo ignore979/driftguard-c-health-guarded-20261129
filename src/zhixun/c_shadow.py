@@ -18,6 +18,9 @@ def prefix(parent):
     model=copy.deepcopy(parent)
     model.meta.pop(HEAD_KEY,None)
     model.meta.pop('dg_generalization_readout_v3',None)
+    model.meta.pop('dg_c_health_projection_v1',None)
+    model.meta.pop('dg_c_binary_health_route_v1',None)
+    if hasattr(model,'health_booster'):del model.health_booster
     if hasattr(model,'generalization_booster'):del model.generalization_booster
     if hasattr(model,'booster'):del model.booster
     model.__class__=Model

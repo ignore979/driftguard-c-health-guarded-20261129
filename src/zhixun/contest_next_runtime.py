@@ -35,7 +35,11 @@ _MODELS: dict[Path, Model] = {}
 
 
 def load_model(file: Path) -> Model:
-    return enable_readout(enable_calibration(enable_stage_head(enable_bounded_boost(enable_gas_head(Model.load(file))))))
+    model=enable_readout(enable_calibration(enable_stage_head(enable_bounded_boost(enable_gas_head(Model.load(file))))))
+    if 'dg_c_binary_health_route_v1' in model.meta:
+        from zhixun.c_health_route import enable_health_route
+        model=enable_health_route(model)
+    return model
 
 
 def measurements(task, model, panel):
