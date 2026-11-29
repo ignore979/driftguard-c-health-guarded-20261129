@@ -1,0 +1,6 @@
+FROM driftguard-c-health-route:20261129-guarded
+
+COPY src/zhixun/ /app/src/zhixun/
+
+ENV DRIFTGUARD_A_TOLUENE_QDA=1 \
+    DRIFTGUARD_C_CACHED_HEALTH=1

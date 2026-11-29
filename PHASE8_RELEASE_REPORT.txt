@@ -1,0 +1,42 @@
+DriftGuard phase 8: guarded A Toluene QDA and exact C decoder cache
+
+This branch contains the source delta used for the independent Linux trial image
+driftguard-a-qda-c-cache:20261129-trial. It does not contain contest data,
+checkpoints, PyTRiO credentials, Sampler weights, or generated experiment logs.
+
+Fixed authorized public validation (not hidden/formal evaluation):
+
+- A, 1,244 rows: Accuracy 0.9662379421 -> 0.9670418006;
+  Macro-F1 0.8926785378 -> 0.9226976172.
+- A Toluene support is only five rows. Precision changes 0.4166666667 -> 0.625;
+  recall remains 1.0. This is promising but not sufficient evidence of hidden gain.
+- B, 1,679 rows: unchanged at RMSE 537.3277788845 and MAE 428.6318198883 minutes.
+- C, 23,049 rows: predictions are bitwise-equivalent to the retained model;
+  RMSE 47.6150484117, MAE 33.4570065835, NASA 2211490656.205891.
+
+The A candidate preserves the retained classifier and fits class-conditional score
+covariances only on the authorized training rows. It is allowed to change only rows
+currently predicted as Toluene. The round-10 gate requires strict Macro-F1 gain,
+nondecreasing accuracy, nondecreasing Toluene precision/recall, no loss of the worst
+present-class F1, and no loss against an eligible standard same-round proposal.
+
+The C change caches decoded normalizer arrays. It does not change checkpoint bytes,
+booster execution, arithmetic, routing, or predictions. Cache use is opt-in through
+DRIFTGUARD_C_CACHED_HEALTH=1.
+
+Verification completed on 2026-11-29:
+
+- 236 unit/regression tests passed.
+- Linux container parity passed on all 25,972 A/B/C public rows.
+- A completed 10/10 real PyTRiO Sampler calls and acknowledgements; rounds 1 and 10
+  were selected. The persistent Sampler weights remain the previously trained
+  trio:// artifact, so this phase isolates industrial-model benefit rather than
+  claiming a new Sampler SFT gain.
+- 36/36 phase-8 SwanLab records were read back and verified.
+
+Build the layer only after restoring the verified phase-7 parent image locally:
+
+  docker build -f Dockerfile.a_qda_c_cache \
+    -t driftguard-a-qda-c-cache:20261129-trial .
+
+The independently saved TAR is tracked in the submission materials, not GitHub.
