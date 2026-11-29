@@ -13,8 +13,7 @@ def fit_asymmetric_residual(model: Model, x: np.ndarray, target: np.ndarray, wei
     """Penalize positive residual errors for training RUL below 100 minutes."""
     if not np.isfinite(multiplier) or multiplier < 1:
         raise ValueError("The positive error multiplier must be finite and at least one")
-    fit_residual_outputs(model, x, target, weights, parent_width=parent_width, penalty=penalty)
-    hidden, _ = model.forward(model.normalized(x))
+    hidden = fit_residual_outputs(model, x, target, weights, parent_width=parent_width, penalty=penalty)
     baseline = (hidden[:, :parent_width] @ model.params["w2"][:parent_width] + model.params["b2"])[:, 0]
     residual_target = (target - model.meta["target_mean"]) / model.meta["target_scale"] - baseline
     basis = hidden[:, parent_width:]

@@ -16,10 +16,16 @@ class ScoreQDAModel(CalibratedGasModel):
     def predict(self,x):
         base=CalibratedGasModel.predict(self,x)
         if not len(x):return base
-        p=self.meta[KEY];logits=(1-p['alpha'])*np.log(np.maximum(base,1e-300))+p['alpha']*qda_logits(score_features(self,x),p)/p['temperature']
-        logits-=logits.max(axis=1,keepdims=True);prob=np.exp(logits);prob=prob/prob.sum(axis=1,keepdims=True)
+        p=self.meta[KEY]
         if p['toluene_only']:
-            mask=base.argmax(axis=1)==self.meta['classes'].index('Toluene');out=base.copy();out[mask]=prob[mask];return out
+            mask=base.argmax(axis=1)==self.meta['classes'].index('Toluene')
+            if not np.any(mask):return base
+            selected=base[mask]
+            logits=(1-p['alpha'])*np.log(np.maximum(selected,1e-300))+p['alpha']*qda_logits(score_features(self,x[mask]),p)/p['temperature']
+            logits-=logits.max(axis=1,keepdims=True);prob=np.exp(logits);prob=prob/prob.sum(axis=1,keepdims=True)
+            out=base.copy();out[mask]=prob;return out
+        logits=(1-p['alpha'])*np.log(np.maximum(base,1e-300))+p['alpha']*qda_logits(score_features(self,x),p)/p['temperature']
+        logits-=logits.max(axis=1,keepdims=True);prob=np.exp(logits);prob=prob/prob.sum(axis=1,keepdims=True)
         return prob
 
 def enable_current_qda(model):

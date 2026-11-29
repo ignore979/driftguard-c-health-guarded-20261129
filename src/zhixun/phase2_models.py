@@ -25,8 +25,11 @@ def physical_features(model,x):
     z=np.clip((np.asarray(x,dtype=np.float64)-model.mean)/model.scale,-1e6,1e6)
     if model.meta['profile']=='B':
         from zhixun.b_round_model import _ratio_pairs
+        pairs=getattr(model,'_physical_ratio_pairs',None)
+        if pairs is None:
+            pairs=tuple(_ratio_pairs(model));model._physical_ratio_pairs=pairs
         columns=[]
-        for i,j in _ratio_pairs(model):
+        for i,j in pairs:
             columns.append(np.log1p(np.maximum(x[:,i],0))-np.log1p(np.maximum(x[:,j],0)))
         if columns:
             z=np.column_stack((z,*columns))

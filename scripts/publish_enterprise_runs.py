@@ -99,7 +99,7 @@ def main():
     queue, indices = [], {}
     for study in (path.resolve() for path in args.studies):
         if (study.parent != root or study in indices
-                or not re.fullmatch(r"(?:[abc]-study|c-replay|c-host|tri-c|c-deploy)[A-Za-z0-9-]+", study.name)):
+                or not re.fullmatch(r"(?:[abc]-study|abc-study|c-replay|c-host|tri-c|c-deploy)[A-Za-z0-9-]+", study.name)):
             parser.error("Expected one or more distinct enterprise study directories under artifacts")
         index = study / "swanlab_index.json"
         indices[study] = read(index) if index.is_file() else {}

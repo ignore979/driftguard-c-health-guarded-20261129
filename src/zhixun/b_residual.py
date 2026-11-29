@@ -45,7 +45,7 @@ def append_residual_basis(model: Model, x: np.ndarray) -> Model:
 
 
 def fit_residual_outputs(model: Model, x: np.ndarray, y: np.ndarray, weights: np.ndarray,
-                         *, parent_width: int, penalty: float) -> None:
+                         *, parent_width: int, penalty: float) -> np.ndarray:
     """Estimate only new output weights using public training split regression targets."""
     if (not 0 < parent_width < model.meta["hidden"] or not np.isfinite(penalty)
             or penalty <= 0 or weights.shape != y.shape or y.shape != (len(x),)
@@ -61,3 +61,4 @@ def fit_residual_outputs(model: Model, x: np.ndarray, y: np.ndarray, weights: np
     gram[-1, -1] -= weights.sum() * penalty  # The final constant centers the residuals.
     model.params["w2"][parent_width:, 0] = np.linalg.solve(gram, weighted.T @ target)
     model.validate()
+    return hidden

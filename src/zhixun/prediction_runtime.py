@@ -5,6 +5,7 @@ import numpy as np
 from zhixun.vendor.model import Model
 from zhixun.vendor.data import flatten
 _MODELS={}
+_SCHEMAS={}
 
 def load_prediction_model(path):
     m=Model.load(path)
@@ -40,8 +41,13 @@ def predict(sample,model_dir):
     if path not in _MODELS:_MODELS[path]=load_prediction_model(path)
     model=_MODELS[path]
     if sample.task!=model.meta['task']:raise ValueError('Prediction task differs from the checkpoint')
-    paths,values=flatten(sample.inputs)
-    if paths!=model.meta['paths']:raise ValueError('Prediction features differ from the checkpoint')
+    if os.environ.get('DRIFTGUARD_FAST_INPUT_SCHEMA','1')=='1':
+        from zhixun.fast_input import CompiledInputSchema
+        if path not in _SCHEMAS:_SCHEMAS[path]=CompiledInputSchema(model.meta['paths'])
+        values=_SCHEMAS[path].values(sample.inputs)
+    else:
+        paths,values=flatten(sample.inputs)
+        if paths!=model.meta['paths']:raise ValueError('Prediction features differ from the checkpoint')
     output=model.predict(np.asarray([values],dtype=np.float64))[0]
     if sample.task=='regression':return {'value':float(output)}
     labels=model.meta['classes'];maximum=output.max()

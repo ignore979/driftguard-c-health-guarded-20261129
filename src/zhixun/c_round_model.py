@@ -61,6 +61,7 @@ def continue_c(
         offset = CAP_CYCLES * np.tanh(parent.booster.predict(parent.normalized(x).astype(np.float32), num_threads=1) / SOFT_SCALE)
         fit_target = y - offset
         audit.update(frozen_head_aware=True, training_target_correction_max=float(np.max(np.abs(offset))))
+    normalized = model.normalized(x)
     for _ in range(epochs):
         if monotonic() >= deadline:
             raise TimeoutError("C round training budget elapsed")
@@ -69,7 +70,7 @@ def continue_c(
         else:
             losses.append(fit_epoch(model, x, fit_target, weights, near_weight=1.5 if strategy == "tail" else 1.,
                                     tail_weight=.18 if strategy == "tail" else 0.,
-                                    near_target=y if respect_frozen_head else None))
+                                    near_target=y if respect_frozen_head else None, normalized=normalized))
     if monotonic() >= deadline:
         raise TimeoutError("C round overran its training budget")
     count = math.ceil(len(y) / parent.meta["batch_size"])

@@ -36,6 +36,7 @@ class ProductionOptins(unittest.TestCase):
         proposed,info=guarded_qda_candidate(parent,parent,train,panel,measurements,math.inf);self.assertEqual(info['result'],'early_QDA_selected');self.assertTrue(all(info['checks'].values()));self.assertGreater(info['candidate']['macro_f1'],info['parent_reference']['macro_f1'])
     def test_cached_C_arithmetic_unknown_conditions_and_empty_input(self):
         old=load_model(self.c_file);data=load_dataset(self.root/'data/C/validation.jsonl',old,'C');x=data.x[::13];new=enable_cached_health(copy.deepcopy(old));np.testing.assert_array_equal(old.predict(x),new.predict(x))
+        for row in x[:24]:np.testing.assert_array_equal(old.predict(row[None]),new.predict(row[None]))
         unknown=x[:4].copy();unknown[:,old.meta['paths'].index(OPERATING_SETTING)]=99;np.testing.assert_array_equal(old.predict(unknown),new.predict(unknown));self.assertEqual(new.predict(x[:0]).shape,(0,));self.assertEqual(old.meta,new.meta)
     def test_cached_C_loader_default_off_and_opt_in(self):
         with patch.dict(os.environ,{'DRIFTGUARD_C_CACHED_HEALTH':'0'}):old=load_prediction_model(self.c_file)

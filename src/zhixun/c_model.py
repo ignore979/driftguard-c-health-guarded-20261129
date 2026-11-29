@@ -23,6 +23,7 @@ def engine_weights(engine: np.ndarray, regime: np.ndarray) -> np.ndarray:
 def fit_epoch(
     model: Model, x: np.ndarray, y: np.ndarray, weights: np.ndarray,
     *, near_weight: float = 1.0, tail_weight: float = 0.0, near_target: np.ndarray | None = None,
+    normalized: np.ndarray | None = None,
 ) -> float:
     """Run one original Adam epoch with optional asymmetric regression loss."""
     if (
@@ -36,7 +37,10 @@ def fit_epoch(
         raise ValueError('Invalid true-RUL reference for the near-failure loss')
     true_rul = y if near_target is None else near_target
     target = (y - model.meta["target_mean"]) / model.meta["target_scale"]
-    normalized = model.normalized(x)
+    if normalized is None:
+        normalized = model.normalized(x)
+    elif normalized.shape != x.shape or normalized.dtype != np.dtype('float64'):
+        raise ValueError('Invalid precomputed normalized training matrix')
     rng = np.random.default_rng(np.random.SeedSequence([model.meta["seed"], model.meta["epochs"]]))
     indices = rng.permutation(len(x))
     loss = 0.0
