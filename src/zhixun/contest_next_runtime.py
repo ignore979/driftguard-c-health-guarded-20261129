@@ -39,6 +39,9 @@ def load_model(file: Path) -> Model:
     if 'dg_c_binary_health_route_v1' in model.meta:
         from zhixun.c_health_route import enable_health_route
         model=enable_health_route(model)
+    if 'dg_a_current_score_qda_v1' in model.meta:
+        from zhixun.gas_current_qda import enable_current_qda
+        model=enable_current_qda(model)
     return model
 
 
@@ -294,6 +297,11 @@ def train(rnd):
                     method['same_round_health_guard']=health_guard
         else:
             model, losses, method = candidate_for(task, parent, training, iteration, deadline, readout_training=readout_training)
+            if task=='A' and iteration==10 and os.environ.get('DRIFTGUARD_A_TOLUENE_QDA')=='1':
+                from zhixun.a_qda_runtime import guarded_qda_candidate
+                standard_method=method
+                model,method=guarded_qda_candidate(parent,model,training,validation,measurements,deadline)
+                method['standard_training']=standard_method
     except TimeoutError:
         after, detail = before, before_details
         eligible, violations = False, ["train_timeout"]

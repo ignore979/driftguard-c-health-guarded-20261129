@@ -26,6 +26,12 @@ def load_prediction_model(path):
     if 'dg_c_binary_health_route_v1' in m.meta:
         from zhixun.c_health_route import enable_health_route
         m=enable_health_route(m)
+        if os.environ.get('DRIFTGUARD_C_CACHED_HEALTH')=='1':
+            from zhixun.c_cached_health import enable_cached_health
+            m=enable_cached_health(m)
+    if 'dg_a_current_score_qda_v1' in m.meta:
+        from zhixun.gas_current_qda import enable_current_qda
+        m=enable_current_qda(m)
     return m
 
 def predict(sample,model_dir):
