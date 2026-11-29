@@ -36,11 +36,17 @@ def replay_metrics(record: dict) -> dict:
     return metrics
 
 
-def materialize(arm: Path) -> tuple[dict, Path]:
+def materialize(arm: Path) -> tuple[dict, Path, str]:
     result_file = next((arm/name for name in ('result.json','run.json','execution.json','registration.json')
                         if (arm/name).is_file()), None)
     if result_file is None:
         raise ValueError(f'Missing experiment identity for {arm.name}')
+    result = read(result_file)
+    expected_state = (
+        "CRASHED"
+        if result.get("status") == "interrupted" or (arm / "failure.json").exists()
+        else "FINISHED"
+    )
     log_root = ROOT / "lab" / digest(result_file)[:16]
     logs = [(path, run) for path in (arm / "swanlog", log_root) for run in path.glob("run-*")
             if (run / "files/config.yaml").is_file() and any(run.glob("*.swanlab"))]
@@ -49,8 +55,7 @@ def materialize(arm: Path) -> tuple[dict, Path]:
     if logs:
         path, run = logs[0]
         cfg = yaml.safe_load((run / "files/config.yaml").read_text(encoding="utf-8"))
-        return normalize_config(cfg), path
-    result = read(result_file)
+        return normalize_config(cfg), path, expected_state
     if "publish_metrics" in result:
         history = result["publish_metrics"]
         config = result["publish_configuration"]
@@ -82,7 +87,7 @@ def materialize(arm: Path) -> tuple[dict, Path]:
         swanlab.finish(state="crashed")
         raise
     swanlab.finish(state="crashed" if result.get("status") == "interrupted" or (arm/"failure.json").exists() else "success")
-    return config, log_root
+    return config, log_root, expected_state
 
 
 def main():
@@ -104,16 +109,23 @@ def main():
         for arm in arms:
             if arm.is_symlink():
                 parser.error("Experiment folder cannot be a symlink")
-            config, logs = materialize(arm)
-            queue.append((arm, config, logs))
+            config, logs, expected_state = materialize(arm)
+            queue.append((arm, config, logs, expected_state))
     print(f"READY: {len(queue)} finished experiment journals", flush=True)
     connect()
     context = local()
 
-    def sync(arm, config, log_root):
+    def sync(arm, config, log_root, expected_state):
         if not hasattr(context, "api"):
             context.api = connect()
-        return publish_run(ROOT, arm, config, context.api, log_root=log_root)
+        return publish_run(
+            ROOT,
+            arm,
+            config,
+            context.api,
+            log_root=log_root,
+            expected_state=expected_state,
+        )
 
     failed = False
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
