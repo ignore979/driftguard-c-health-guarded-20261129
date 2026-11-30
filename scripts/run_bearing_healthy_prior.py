@@ -24,8 +24,8 @@ def main():
     global RECIPES
     if args.positive_trust:
         RECIPES={f'floor-{f:g}-q{q:g}-s{s:g}':dict(quantile=.5,share=s,failure_threshold=q,safety_strength=1.,activation_floor=f,up_ceiling=500.)
-                 for f in (300.,350.,400.) for q in (.1,.2)
-                 for s in (.05,.1,.15,.2)}
+                 for f in (100.,125.) for q in (.2,)
+                 for s in (.025,.05,.075,.1)}
     task='B';official=load_model(ROOT/'data/B/checkpoint.npz')
     cfg=json.loads((ROOT/'configs/enterprise_stage_floor_20261126.json').read_text(encoding='utf-8'))
     parent=load_model(ROOT/cfg['selected_checkpoints']['B'])
@@ -60,7 +60,12 @@ def main():
         rec.log(0,scalar_points(metrics,'holdout'));np.savez_compressed(folder/'oof_predictions.npz',y=tr.y,**pred)
         print('RANK',[(n,gates[n]['pass'],metrics[n]['overall']['rmse'],metrics[n]['stage_summary']['worst_main']) for n in ranking],flush=True)
         return {'metrics':metrics,'gates':gates,'ranking':ranking,'folds':evidence}
-    result=record(study,'B-prior-train-CV',config,cv);frozen=result['ranking'][:2];write_json(study/'frozen_recipes.json',frozen)
+    result=record(study,'B-prior-train-CV',config,cv)
+    # The scoring rule weights overall stream performance more heavily than
+    # the worst-stage component.  Publish a small frontier instead of only the
+    # most aggressive point so the final choice can quantify that trade-off.
+    frozen=result['ranking'][:4] if args.positive_trust else result['ranking'][:2]
+    write_json(study/'frozen_recipes.json',frozen)
     for name in frozen:
         def public(folder,rec,name=name):
             model,fit=fit_prior(parent,tr.x,tr.y,**RECIPES[name]);model.save(folder/'checkpoint.npz')
