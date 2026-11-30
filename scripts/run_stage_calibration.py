@@ -46,7 +46,10 @@ def main():
     recipes=A_RECIPES if task=='A' else B_RECIPES
     if args.focus_toluene:
         if task!='A':raise ValueError('Toluene calibration is A only')
-        recipes={f'gain04-tol{p:g}':dict(noise=.04,share=.85,toluene_penalty=p) for p in (1.,2.,4.,6.)}
+        # Resolve the trade-off around the current penalty without spending the
+        # search budget on already rejected extreme values (4 and 6).
+        recipes={f'gain04-tol{p:g}':dict(noise=.04,share=.85,toluene_penalty=p)
+                 for p in (1.,1.25,1.5,1.75,2.)}
     build=fit_gas_calibration if task=='A' else fit_bearing_safety
     out=ROOT/'artifacts'/f'{task.lower()}-study-stage-calibration-{datetime.now(UTC):%Y%m%dT%H%M%S}';out.mkdir()
     config={'task':task,'seed':42,'code_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
