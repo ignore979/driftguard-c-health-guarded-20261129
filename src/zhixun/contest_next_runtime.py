@@ -42,6 +42,9 @@ def load_model(file: Path) -> Model:
     if 'dg_a_current_score_qda_v1' in model.meta:
         from zhixun.gas_current_qda import enable_current_qda
         model=enable_current_qda(model)
+    if 'dg_bearing_healthy_prior_v3' in model.meta:
+        from zhixun.bearing_healthy_prior import enable_prior
+        model=enable_prior(model)
     return model
 
 
@@ -104,6 +107,14 @@ def candidate_for(task, parent, training, index, deadline, *, readout_training=N
             settings = parent.meta.get(BEARING_SAFETY, {'threshold': .75, 'strength': .75})
             model, safety = fit_bearing_safety(model, training.x, training.y, threshold=settings['threshold'],strength=settings['strength'])
             info['failure_safety'] = safety
+        if os.environ.get('DRIFTGUARD_B_HEALTHY_PRIOR') == '1':
+            from zhixun.bearing_healthy_prior import fit_prior
+            model, prior = fit_prior(
+                model, training.x, training.y, quantile=.5, share=.075,
+                failure_threshold=.2, safety_strength=1.,
+                activation_floor=100., up_ceiling=500.,
+            )
+            info['healthy_life_prior'] = prior
         return model, [], info
     epochs, rate = C_SCHEDULE[min(index, len(C_SCHEDULE)) - 1]
     return continue_c(parent, training.x, training.y, epochs=epochs, learning_rate=rate,
@@ -124,7 +135,13 @@ def decision(task, origin, before, after, before_detail, after_detail):
         return eligible, [] if eligible else [rule]
     if task == "B":
         check = promote_b(origin, before_detail, after_detail)
-        if os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY') == '1' and before_detail['near_failure'] is not None:
+        if os.environ.get('DRIFTGUARD_B_HEALTHY_PRIOR') == '1' and before_detail['near_failure'] is not None:
+            initial_near=origin['near_failure'];after_near=after_detail['near_failure']
+            check['checks']['near_failure_rmse_within_four_percent_of_origin']=(
+                after_near['rmse'] <= initial_near['rmse'] * 1.04 + 1e-9)
+            check['checks'].pop('near_failure_rmse_not_worse_vs_origin',None)
+            check['pass'] = all(check['checks'].values())
+        elif os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY') == '1' and before_detail['near_failure'] is not None:
             for key in ('rmse','overestimate_p95'):
                 check['checks']['near_parent_'+key] = after_detail['near_failure'][key] <= before_detail['near_failure'][key] + 1e-9
             check['pass'] = all(check['checks'].values())

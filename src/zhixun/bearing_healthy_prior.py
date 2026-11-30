@@ -3,13 +3,20 @@ import copy
 import numpy as np
 from zhixun.stage_calibration import SAFETY_KEY,BearingSafetyModel
 from zhixun.phase2_models import physical_features
+from zhixun.vendor.model import Model
 KEY='dg_bearing_healthy_prior_v3'
 
 class HealthyPriorModel(BearingSafetyModel):
     def predict(self,x):
-        base=BearingSafetyModel.predict(self,x)
-        if not len(base):return base
+        # Compute the safety probability once.  Calling BearingSafetyModel and
+        # then the booster again made the research wrapper needlessly double
+        # the LightGBM inference cost.
+        native=Model.predict(self,x)
+        if not len(native):return native
         p=self.meta[KEY];q=self.failure_booster.predict(physical_features(self,x),num_threads=1)
+        safety=self.meta[SAFETY_KEY]
+        risk=np.clip((q-safety['threshold'])/(1-safety['threshold']),0,1)
+        base=np.maximum(0.,native-safety['strength']*risk*np.maximum(native-100.,0))
         confidence=np.clip(1-q/p['failure_threshold'],0,1)
         shift=np.minimum(p['cap'],np.maximum(p['prior']-base,0))
         if p.get('activation_floor',0)>0:confidence*=np.clip((base-p['activation_floor'])/100.,0,1)

@@ -32,6 +32,7 @@ def main():
              'DRIFTGUARD_A_CLASS_RISK_VETO','DRIFTGUARD_A_READOUT_MEMORY','DRIFTGUARD_COMPACT_POLICY_CONTEXT',
              'DRIFTGUARD_A_GROUPED_GAIN','DRIFTGUARD_C_HEALTH_ROUTE','DRIFTGUARD_A_TOLUENE_QDA',
              'DRIFTGUARD_A_CONSERVATIVE_TOLUENE',
+             'DRIFTGUARD_B_HEALTHY_PRIOR',
              'DRIFTGUARD_C_CACHED_HEALTH','DRIFTGUARD_SCORE_COMPACT_CONTEXT','DRIFTGUARD_FAST_INPUT_SCHEMA'}
     if any(key not in allowed or value not in ('0','1') for key,value in environment.items()):
         raise ValueError('Unexpected runtime policy environment')

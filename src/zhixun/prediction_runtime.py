@@ -33,6 +33,9 @@ def load_prediction_model(path):
     if 'dg_a_current_score_qda_v1' in m.meta:
         from zhixun.gas_current_qda import enable_current_qda
         m=enable_current_qda(m)
+    if 'dg_bearing_healthy_prior_v3' in m.meta:
+        from zhixun.bearing_healthy_prior import enable_prior
+        m=enable_prior(m)
     return m
 
 def predict(sample,model_dir):

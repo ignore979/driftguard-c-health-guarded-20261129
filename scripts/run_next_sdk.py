@@ -255,7 +255,8 @@ def run(args):
                                     'compact_policy_context':os.environ.get('DRIFTGUARD_COMPACT_POLICY_CONTEXT','0'),
                                     'score_compact_context':os.environ.get('DRIFTGUARD_SCORE_COMPACT_CONTEXT','0'),
                                     'fast_input_schema':os.environ.get('DRIFTGUARD_FAST_INPUT_SCHEMA','1'),
-                                    'B_failure_safety': os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY', '0')}
+                                    'B_failure_safety': os.environ.get('DRIFTGUARD_B_FAILURE_SAFETY', '0'),
+                                    'B_healthy_prior': os.environ.get('DRIFTGUARD_B_HEALTHY_PRIOR', '0')}
     if os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT') == '1':
         registration['generalization_contract']={'parent_search':'separately confirmed native trajectory in SDK-hashed state',
             'candidate':'condition-normalized residual readout, share .5 and positive-action ceiling250, legacy tree/risk at round10',
