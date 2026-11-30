@@ -243,7 +243,7 @@ def run(args):
                         adoption_conditions='same-panel task gate, comparable host not reject, fixed Sampler agrees',
                         sampler_checkpoint_path=config['sampler_checkpoint_path'] if client is not None else 'deterministic_fixture_no_model_tokens',
                         new_annotation_rows=0)
-    registration['stage_policy'] = {'A_Toluene_QDA':os.environ.get('DRIFTGUARD_A_TOLUENE_QDA','0'),'C_cached_health':os.environ.get('DRIFTGUARD_C_CACHED_HEALTH','0'),'C_health_route':os.environ.get('DRIFTGUARD_C_HEALTH_ROUTE','0'),'C_control_risk_envelope':os.environ.get('DRIFTGUARD_C_CONTROL_RISK_ENVELOPE','0'),'C_generalization_readout':os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT','0'),'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
+    registration['stage_policy'] = {'A_Toluene_QDA':os.environ.get('DRIFTGUARD_A_TOLUENE_QDA','0'),'A_conservative_Toluene':os.environ.get('DRIFTGUARD_A_CONSERVATIVE_TOLUENE','0'),'C_cached_health':os.environ.get('DRIFTGUARD_C_CACHED_HEALTH','0'),'C_health_route':os.environ.get('DRIFTGUARD_C_HEALTH_ROUTE','0'),'C_control_risk_envelope':os.environ.get('DRIFTGUARD_C_CONTROL_RISK_ENVELOPE','0'),'C_generalization_readout':os.environ.get('DRIFTGUARD_C_GENERALIZATION_READOUT','0'),'C_early_bounded': os.environ.get('DRIFTGUARD_C_EARLY_BOUNDED', '0'),
                                     'C_risk_readout': os.environ.get('DRIFTGUARD_C_RISK_READOUT', '0'),
                                     'C_head_aware': os.environ.get('DRIFTGUARD_C_HEAD_AWARE', '0'),
                                     'C_joint_refresh': os.environ.get('DRIFTGUARD_C_JOINT_REFRESH', '0'),

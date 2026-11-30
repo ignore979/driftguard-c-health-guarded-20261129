@@ -42,4 +42,17 @@ class GasExactEfficiencyTests(unittest.TestCase):
         p=fit_gas_calibration(p,self.x,self.y,noise=.04)[0]
         mask=self.y!=5;info=self.compare(p,self.x[mask],self.y[mask],2,'1')
         self.assertEqual(info['gas_readout']['fit'],'insufficient_class_support')
+    def test_conservative_toluene_changes_only_the_initial_calibration_recipe(self):
+        data=Dataset(tuple(map(str,range(len(self.y)))),self.x,self.y,frozenset())
+        with patch.dict(os.environ,{'DRIFTGUARD_A_GAIN_CALIBRATION':'1',
+                                    'DRIFTGUARD_A_CONSERVATIVE_TOLUENE':'1'}):
+            model,losses,info=candidate_for('A',self.parent,data,1,time.monotonic()+100)
+        self.assertEqual(info['stage_calibration']['toluene_penalty'],2.)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(model.meta[GAS_KEY]['toluene_penalty'],2.)
+        with patch.dict(os.environ,{'DRIFTGUARD_A_GAIN_CALIBRATION':'1',
+                                    'DRIFTGUARD_A_CONSERVATIVE_TOLUENE':'0'}):
+            descendant,_,descendant_info=candidate_for('A',model,data,2,time.monotonic()+100)
+        self.assertEqual(descendant_info['stage_calibration']['toluene_penalty'],2.)
+        self.assertEqual(descendant.meta[GAS_KEY]['toluene_penalty'],2.)
 if __name__=='__main__':unittest.main()

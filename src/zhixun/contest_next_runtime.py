@@ -72,7 +72,16 @@ def measurements(task, model, panel):
 def candidate_for(task, parent, training, index, deadline, *, readout_training=None):
     if task == "A":
         calibrated = os.environ.get('DRIFTGUARD_A_GAIN_CALIBRATION') == '1' or GAS_CALIBRATION in parent.meta
-        settings = parent.meta.get(GAS_CALIBRATION, {'noise': .04, 'share': .85, 'toluene_penalty': 1.})
+        # The platform report identified Toluene false positives as the main A
+        # failure.  Keep the previously selected calibration on descendants,
+        # but allow a separately auditable first-round conservative prior.  It
+        # changes no Adam epoch, optimizer step, or training row.
+        initial_toluene_penalty = (2. if os.environ.get(
+            'DRIFTGUARD_A_CONSERVATIVE_TOLUENE') == '1' else 1.)
+        settings = parent.meta.get(GAS_CALIBRATION, {
+            'noise': .04, 'share': .85,
+            'toluene_penalty': initial_toluene_penalty,
+        })
         head_training = readout_training if readout_training is not None else training
         defer = readout_training is not None or (calibrated and settings['noise'] > 0 and bool(np.all(np.bincount(training.y, minlength=6) >= 3)))
         model, losses, info = train_a(parent, training, index, deadline, defer_readout=defer)
