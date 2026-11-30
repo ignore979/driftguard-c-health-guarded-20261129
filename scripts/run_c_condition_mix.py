@@ -15,7 +15,10 @@ from zhixun.contest_next_runtime import load_model
 from zhixun.c_risk_readout import fit_risk_readout
 from zhixun.c_condition_mix import attach_condition_mix,enable_condition_mix
 from zhixun.c_round_model import OPERATING_SETTING
-CHOICES=(0.,.25,.5,1.)
+# The coarse search changed too much of an otherwise confirmed head.  Search
+# weak condition-local corrections so held engines and near-failure risk can
+# remain inside the strict deployment envelope.
+CHOICES=(0.,.05,.1,.2)
 def main():
     official=load_model(ROOT/'data/C/checkpoint.npz');tr,va=[load_dataset(ROOT/f'data/C/{s}.jsonl',official,'C') for s in ('train','validation')];verify_split(tr,va)
     tg,vg=metadata('C','train'),metadata('C','validation');ts,vs=stages('C',rows('C','train')),stages('C',rows('C','validation'));assign={}
