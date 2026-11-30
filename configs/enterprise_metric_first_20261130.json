@@ -1,0 +1,65 @@
+{
+  "status": "locally_verified_metric_first_candidate_not_platform_evaluated",
+  "sampler_checkpoint_path": "trio://run_z91ft6qqutj6/sampler_weights/tri-c-20261127T140954-ceb4d8-sampler",
+  "sampler_training_swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/8p8bstr2",
+  "runtime_environment": {
+    "DRIFTGUARD_A_GAIN_CALIBRATION": "1",
+    "DRIFTGUARD_A_TOLUENE_QDA": "0",
+    "DRIFTGUARD_A_CONSERVATIVE_TOLUENE": "1",
+    "DRIFTGUARD_A_CLASS_RISK_VETO": "1",
+    "DRIFTGUARD_A_READOUT_MEMORY": "0",
+    "DRIFTGUARD_A_GROUPED_GAIN": "0",
+    "DRIFTGUARD_B_FAILURE_SAFETY": "1",
+    "DRIFTGUARD_B_HEALTHY_PRIOR": "1",
+    "DRIFTGUARD_C_CONFIRMED_SHADOW": "0",
+    "DRIFTGUARD_C_CONTROL_RISK_ENVELOPE": "1",
+    "DRIFTGUARD_C_EARLY_BOUNDED": "0",
+    "DRIFTGUARD_C_GENERALIZATION_READOUT": "1",
+    "DRIFTGUARD_C_HEAD_AWARE": "0",
+    "DRIFTGUARD_C_JOINT_REFRESH": "0",
+    "DRIFTGUARD_C_READOUT_END_ONLY": "0",
+    "DRIFTGUARD_C_RISK_READOUT": "1",
+    "DRIFTGUARD_C_HEALTH_ROUTE": "1",
+    "DRIFTGUARD_C_CACHED_HEALTH": "1",
+    "DRIFTGUARD_COMPACT_POLICY_CONTEXT": "1",
+    "DRIFTGUARD_SCORE_COMPACT_CONTEXT": "1",
+    "DRIFTGUARD_FAST_INPUT_SCHEMA": "1"
+  },
+  "selected_checkpoints": {
+    "A": "artifacts/a-study-sdk-20261130T030502-6ec0/A-sampler/checkpoint.npz",
+    "B": "artifacts/b-study-sdk-20261130T032655-5435/B-sampler/checkpoint.npz",
+    "C": "artifacts/c-study-sdk-20261129T022949-492a/C-docker-sampler/checkpoint.npz"
+  },
+  "adoption": {
+    "A": "full ten-round training; conservative Toluene penalty 2; early QDA removed after hidden regression evidence",
+    "B": "full ten-round training; weak healthy-life prior share 0.075; near-failure RMSE bounded to 104% of origin and overestimate P95 nonregression",
+    "C": "retain confirmed binary health route; new weak condition mixtures rejected by independent engine NASA and long-life gates",
+    "execution": "retain phase10 exact execution acceleration",
+    "sampler": "retained persisted PyTRiO Sampler for paired model comparison"
+  },
+  "local_fixed_public": {
+    "A": {
+      "accuracy": 0.9670418006430869,
+      "macro_f1": 0.9450866249301447,
+      "swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/c6et8asf"
+    },
+    "B": {
+      "rmse": 525.7288395548118,
+      "mae": 419.3728502910425,
+      "near_failure_rmse": 209.04438385545498,
+      "near_failure_overestimate_p95": 562.3695849779715,
+      "worst_stage_rmse": 547.2814549838606,
+      "swanlab": "https://swanlab.cn/@25165030/zhixun-school_from_813_1794808892434/runs/ye95w5nh"
+    },
+    "C": {
+      "rmse": 47.615048411707875,
+      "mae": 33.457006583547546,
+      "model_change": "none"
+    }
+  },
+  "limitations": [
+    "A training-side contiguous CV preferred penalty 1; penalty 2 is a metric-first platform candidate motivated by observed hidden Toluene false positives and must be confirmed in a new trial.",
+    "B improves pooled RMSE, MAE and worst-stage RMSE but allows a bounded near-failure RMSE increase and a small equal-stage-mean trade-off.",
+    "No new hidden or formal result is claimed by this local configuration."
+  ]
+}
