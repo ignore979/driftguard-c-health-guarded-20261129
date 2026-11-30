@@ -24,7 +24,8 @@ def main():
     global RECIPES
     if args.positive_trust:
         RECIPES={f'floor-{f:g}-q{q:g}-s{s:g}':dict(quantile=.5,share=s,failure_threshold=q,safety_strength=1.,activation_floor=f,up_ceiling=500.)
-                 for f in (150.,300.) for q in (.05,.2) for s in (.25,.5)}
+                 for f in (100.,150.,200.,250.) for q in (.1,.2)
+                 for s in (.05,.1,.15,.2)}
     task='B';official=load_model(ROOT/'data/B/checkpoint.npz')
     cfg=json.loads((ROOT/'configs/enterprise_stage_floor_20261126.json').read_text(encoding='utf-8'))
     parent=load_model(ROOT/cfg['selected_checkpoints']['B'])
